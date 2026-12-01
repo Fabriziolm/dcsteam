@@ -14,7 +14,9 @@ import {
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { currentCashBalance, hasPaidAmountDifference, readFinancialRows, summarizeCash, summarizeInvoices } from "../lib/financial-summary";
-import { limaDate } from "../lib/worker-pay-period";
+import { limaDate, payDateLabel } from "../lib/worker-pay-period";
+import { expenseWeek, sumExpenses } from "../lib/operational-reports";
+import { refreshAlertRecords, useAlertRecordFocus, type AlertRecord } from "./alert-record";
 import { useReportingYear, yearRange } from "./reporting-year";
 
 const monthOptions=["01","02","03","04","05","06","07","08","09","10","11","12"];
@@ -118,9 +120,9 @@ function FinancialSummary({year,month}:{year:number;month:string}){
   return <section className="panel financial-summary"><div className="panel-title"><div><span>RESUMEN FINANCIERO</span><h3>Ingresos por cliente y egresos</h3></div><b>{month==="all"?`Año ${year}`:`${month}/${year}`}</b></div>{error&&<div className="module-error">{error}</div>}{loading?<div className="empty-state"><SpinnerGap className="spin" size={22}/>Calculando resumen…</div>:<div className="financial-summary-grid"><div><h4>Ingresos por cliente</h4>{[...income.entries()].sort((a,b)=>b[1]-a[1]).map(([name,value])=><p key={name}><span>{name}</span><strong>S/ {value.toFixed(2)}</strong></p>)}<b className="financial-total">Total ingresos: S/ {incomeTotal.toFixed(2)}</b></div><div><h4>Egresos</h4>{[...outgo.entries()].sort((a,b)=>b[1]-a[1]).map(([name,value])=><p key={name}><span>{name}</span><strong>S/ {value.toFixed(2)}</strong></p>)}<b className="financial-total">Total egresos: S/ {outgoTotal.toFixed(2)}</b></div></div>}</section>
 }
 
-export function BillingManagement() {
+export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
   const {year}=useReportingYear(),range=yearRange(year);
-  const [month,setMonth]=useState(()=>new Date().getFullYear()===year?String(new Date().getMonth()+1).padStart(2,"0"):"all");
+  const [month,setMonth]=useState(()=>alert?.date?.startsWith(String(year)) ? alert.date.slice(5,7) : new Date().getFullYear()===year ? String(new Date().getMonth()+1).padStart(2,"0") : "all");
   const period=periodForMonth(year,month,range);
   const [rows, setRows] = useState<Invoice[]>([]),
     [clients, setClients] = useState<Client[]>([]),
@@ -128,6 +130,7 @@ export function BillingManagement() {
   const [loading, setLoading] = useState(true),
     [saving, setSaving] = useState(false),
     [uploadingId, setUploadingId] = useState("");
+  useAlertRecordFocus(alert?.id, loading);
   const [error, setError] = useState(""),
     [message, setMessage] = useState("");
   const [clientFilter, setClientFilter] = useState("all");
@@ -226,7 +229,7 @@ export function BillingManagement() {
 
       </section>
       <Notice error={error} message={message} />
-      <section className="panel billing-period-filter"><label>Periodo de facturación<select value={month} onChange={event=>{setMonth(event.target.value);setClientFilter("all")}}><option value="all">Todo el año {year}</option>{monthOptions.map(value=><option value={value} key={value}>{new Date(2000,Number(value)-1,1).toLocaleDateString("es-PE",{month:"long"})} {year}</option>)}</select></label><label>Cliente<select value={clientFilter} onChange={event=>setClientFilter(event.target.value)}><option value="all">Todos los clientes</option>{invoiceClients.map(name=><option value={name} key={name}>{name}</option>)}</select></label></section>
+      <section className="panel billing-period-filter invoice-period-filter"><label>Periodo de facturación<select value={month} onChange={event=>{setMonth(event.target.value);setClientFilter("all")}}><option value="all">Todo el año {year}</option>{monthOptions.map(value=><option value={value} key={value}>{new Date(2000,Number(value)-1,1).toLocaleDateString("es-PE",{month:"long"})} {year}</option>)}</select></label><label>Cliente<select value={clientFilter} onChange={event=>setClientFilter(event.target.value)}><option value="all">Todos los clientes</option>{invoiceClients.map(name=><option value={name} key={name}>{name}</option>)}</select></label></section>
       <FinancialSummary year={year} month={month} />
       <section className="metrics-grid compact">
         <article className="metric blue">
@@ -247,6 +250,13 @@ export function BillingManagement() {
         </article>
       </section>
 
+      {alert?.kind === "billable" && !loading && billableServices.filter(service => service.id === alert.id).map(service =>
+        <section key={service.id} id={"alert-record-" + service.id} tabIndex={-1} className="panel alert-record-highlight">
+          <h3>Entrega pendiente de facturar</h3>
+          <p>{service.service_date} · {service.clients?.name || "Sin cliente"} · {service.vehicles?.plate || "Sin unidad"}</p>
+          <p>{service.destination || service.merchandise || "Sin detalle"}</p>
+        </section>
+      )}
       <DataTable loading={loading} empty="No hay facturas registradas.">
         <thead>
           <tr>
@@ -262,7 +272,7 @@ export function BillingManagement() {
         </thead>
         <tbody>
           {visibleRows.map((r) => (
-            <tr key={r.id}>
+            <tr key={r.id} id={"alert-record-" + r.id} tabIndex={alert?.id === r.id ? -1 : undefined} className={alert?.id === r.id ? "alert-record-highlight" : undefined}>
               <td>{r.issue_date || "—"}</td>
               <td>{r.invoice_number || "—"}</td>
               <td>{r.clients?.name || "—"}</td>
@@ -312,9 +322,9 @@ function DataTable({
   );
 }
 
-export function ExpensesManagement() {
+export function ExpensesManagement({ alert }: { alert?: AlertRecord } = {}) {
   const {year}=useReportingYear(),range=yearRange(year);
-  const [month,setMonth]=useState(()=>new Date().getFullYear()===year?String(new Date().getMonth()+1).padStart(2,"0"):"all");
+  const [month,setMonth]=useState(()=>alert?.date?.startsWith(String(year)) ? alert.date.slice(5,7) : new Date().getFullYear()===year ? String(new Date().getMonth()+1).padStart(2,"0") : "all");
   const period=periodForMonth(year,month,range);
   const [rows, setRows] = useState<Expense[]>([]),
     [cashRows, setCashRows] = useState<CashMovement[]>([]),
@@ -325,11 +335,13 @@ export function ExpensesManagement() {
     [reviewingId, setReviewingId] = useState(""),
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
+  const [week, setWeek] = useState("");
+  useAlertRecordFocus(alert?.id, loading);
   const load = useCallback(async () => {
     if (!supabase) return;
     setLoading(true);
     const [r,cash,currentCash,currentBalance] = await Promise.all([
-      supabase.from("expenses").select("id,expense_date,category,concept,amount,status,receipt_url,vehicles(name,plate),clients(name)").eq("source_system", "dcs_app").gte("expense_date",period.start).lte("expense_date",period.end).order("expense_date", { ascending: false }).limit(500),
+      readFinancialRows((start, end) => supabase!.from("expenses").select("id,expense_date,category,concept,amount,status,receipt_url,vehicles(name,plate),clients(name)").eq("source_system", "dcs_app").gte("expense_date",period.start).lte("expense_date",period.end).order("expense_date", { ascending: false }).order("id").range(start, end)),
       readFinancialRows((start, end) => supabase!.from("cash_movements").select("id,source_key,movement_date,movement_type,concept,amount,updated_at").gte("movement_date",period.start).lte("movement_date",period.end).order("movement_date", { ascending: false }).order("id").range(start, end)),
       readFinancialRows((start, end) => supabase!.from("cash_movements").select("id,source_key,movement_date,movement_type,concept,amount,updated_at").lte("movement_date",limaDate()).order("movement_date", { ascending: false }).order("id").range(start, end)),
       supabase.from("cash_balance_snapshots").select("balance_date,balance,source_key").lte("balance_date",limaDate()).order("balance_date",{ascending:false}).order("source_key",{ascending:false}).limit(1).maybeSingle(),
@@ -371,10 +383,13 @@ export function ExpensesManagement() {
     const r = await supabase
       .from("expenses")
       .update(reviewData)
-      .eq("id", id);
-    if (r.error) setError(r.error.message);
+      .eq("id", id)
+      .select("status")
+      .maybeSingle();
+    if (r.error || r.data?.status !== status) setError(r.error?.message || "No se confirmó la revisión del gasto.");
     else {
       setMessage(`Gasto ${status.toLowerCase()}.`);
+      refreshAlertRecords();
       await load();
     }
     setReviewingId("");
@@ -469,21 +484,20 @@ export function ExpensesManagement() {
       new Date(`${r.expense_date}T12:00:00`) >= weekStart &&
       r.status !== "Rechazado",
   );
-  const byVehicle = Object.entries(
-    weekly.reduce<Record<string, number>>((summary, r) => {
-      const unit = r.vehicles
-        ? `${r.vehicles.name} · ${r.vehicles.plate}`
-        : "Sin unidad";
-      summary[unit] = (summary[unit] || 0) + Number(r.amount);
-      return summary;
-    }, {}),
-  );
-  const byCategory = Object.entries(weekly.reduce<Record<string, number>>((summary, row) => { summary[row.category] = (summary[row.category] || 0) + Number(row.amount); return summary; }, {})).sort((a,b)=>b[1]-a[1]);
-  const weeklyTotal = weekly.reduce((sum,row)=>sum+Number(row.amount),0);
-  const previousWeekStart = new Date(weekStart); previousWeekStart.setDate(previousWeekStart.getDate()-7);
-  const previousTotal = rows.filter(row=>{const date=new Date(`${row.expense_date}T12:00:00`);return date>=previousWeekStart&&date<weekStart&&row.status!=="Rechazado"}).reduce((sum,row)=>sum+Number(row.amount),0);
-  const weeklyChange = previousTotal > 0 ? ((weeklyTotal-previousTotal)/previousTotal)*100 : null;
-  const chartMax = Math.max(1,...byVehicle.map(([,amount])=>amount),...byCategory.map(([,amount])=>amount));
+  const validExpenses = rows.filter(row => row.status !== "Rechazado");
+  const unitLabel = (row: Expense) => row.vehicles ? row.vehicles.name + " · " + row.vehicles.plate : "Sin unidad";
+  const byVehicle = sumExpenses(validExpenses, unitLabel);
+  const byCategory = sumExpenses(validExpenses, row => row.category);
+  const weeks = [...new Set(validExpenses.map(row => expenseWeek(row.expense_date)))].sort().reverse();
+  const selectedWeek = weeks.includes(week) ? week : weeks[0];
+  const previousWeek = selectedWeek ? expenseWeek(selectedWeek, 1) : "";
+  const selectedExpenses = validExpenses.filter(row => expenseWeek(row.expense_date) === selectedWeek);
+  const previousExpenses = validExpenses.filter(row => expenseWeek(row.expense_date) === previousWeek);
+  const selectedByUnit = new Map(sumExpenses(selectedExpenses, unitLabel));
+  const previousByUnit = new Map(sumExpenses(previousExpenses, unitLabel));
+  const comparedUnits = [...new Set([...selectedByUnit.keys(), ...previousByUnit.keys()])];
+  const weeklyTotal = selectedExpenses.reduce((sum, row) => sum + Number(row.amount), 0);
+  const chartMax = Math.max(1, ...byCategory.map(([, amount]) => amount));
   return (
     <main className="content">
       <section className="welcome">
@@ -527,42 +541,25 @@ export function ExpensesManagement() {
           <span>Pendientes de revisión</span>
           <strong>{rows.filter((r) => r.status === "Pendiente").length}</strong>
         </article>
-        <article className="metric green"><span>Total de esta semana</span><strong>S/ {weeklyTotal.toLocaleString("es-PE",{minimumFractionDigits:2})}</strong><small>{weeklyChange===null?"Sin semana anterior para comparar":`${weeklyChange>=0?"+":""}${weeklyChange.toFixed(1)}% frente a la semana anterior`}</small></article>
+        <article className="metric green"><span>Total de la semana consultada</span><strong>S/ {weeklyTotal.toFixed(2)}</strong>{selectedWeek && <small>Semana del {payDateLabel(selectedWeek)}</small>}</article>
       </section>
+      {loading ? <p>Cargando gastos operativos…</p> : <>
       <section className="expense-charts">
-        <article className="panel"><div className="panel-title"><div><span>COMPARATIVO</span><h3>Gasto semanal por unidad</h3></div></div><div className="expense-bars">{byVehicle.map(([label,amount])=><div key={label}><span>{label}</span><i><b style={{width:`${(amount/chartMax)*100}%`}}/></i><strong>S/ {amount.toFixed(2)}</strong></div>)}</div></article>
-        <article className="panel"><div className="panel-title"><div><span>DISTRIBUCIÓN</span><h3>Gasto por categoría</h3></div></div><div className="expense-bars category-bars">{byCategory.map(([label,amount])=><div key={label}><span>{label}</span><i><b style={{width:`${(amount/chartMax)*100}%`}}/></i><strong>{weeklyTotal?((amount/weeklyTotal)*100).toFixed(0):0}% · S/ {amount.toFixed(2)}</strong></div>)}</div></article>
+        <article className="panel"><div className="panel-title"><h3>Gasto por unidad</h3></div>
+          {byVehicle.length ? <div className="table-scroll"><table className="data-table"><thead><tr><th>Unidad</th><th>Importe del período</th></tr></thead><tbody>{byVehicle.map(([unit, amount]) => <tr key={unit}><td>{unit}</td><td>S/ {amount.toFixed(2)}</td></tr>)}</tbody></table></div> : <p>Sin gastos operativos en el período seleccionado.</p>}
+        </article>
+        <article className="panel"><div className="panel-title"><h3>Gasto por categoría</h3></div>
+          {byCategory.length ? <div className="expense-bars category-bars">{byCategory.map(([label, amount]) => <div key={label}><span>{label}</span><i><b style={{width: (amount / chartMax) * 100 + "%"}} /></i><strong>S/ {amount.toFixed(2)}</strong></div>)}</div> : <p>Sin categorías registradas en el período.</p>}
+        </article>
       </section>
-      <section className="panel weekly-expense-panel">
-        <div className="panel-title">
-          <div>
-            <span>SEMANA ACTUAL</span>
-            <h3>Gasto por unidad</h3>
-          </div>
-        </div>
-        <div className="fleet-grid">
-          {byVehicle.length ? (
-            byVehicle.map(([unit, amount]) => (
-              <article className="weekly-expense" key={unit}>
-                <Car size={24} />
-                <div>
-                  <span>{unit}</span>
-                  <strong>
-                    S/{" "}
-                    {amount.toLocaleString("es-PE", {
-                      minimumFractionDigits: 2,
-                    })}
-                  </strong>
-                </div>
-              </article>
-            ))
-          ) : (
-            <div className="empty-state">
-              Todavía no hay gastos esta semana.
-            </div>
-          )}
-        </div>
-      </section>
+      <section className="panel weekly-expense-panel"><div className="panel-title"><h3>Comparativo semanal por unidad</h3></div>
+        {selectedWeek ? <><label>Semana del <select value={selectedWeek} onChange={event => setWeek(event.target.value)}>{weeks.map(value => <option key={value} value={value}>{payDateLabel(value)}</option>)}</select></label>
+          <p className="report-description">Compara semanas de lunes a domingo con los gastos del período de caja seleccionado.</p>
+          <div className="table-scroll"><table className="data-table"><thead><tr><th>Unidad</th><th>Semana del {payDateLabel(previousWeek)}</th><th>Semana del {payDateLabel(selectedWeek)}</th></tr></thead><tbody>
+            {comparedUnits.map(unit => <tr key={unit}><td>{unit}</td><td>{previousWeek < expenseWeek(period.start) ? "—" : "S/ " + (previousByUnit.get(unit) || 0).toFixed(2)}</td><td>S/ {(selectedByUnit.get(unit) || 0).toFixed(2)}</td></tr>)}
+          </tbody></table></div>
+        </> : <p>Sin semanas con gastos en el período seleccionado.</p>}
+      </section></>}
       <DataTable loading={loading} empty="No hay gastos enviados desde la app.">
         <thead>
           <tr>
@@ -578,7 +575,7 @@ export function ExpensesManagement() {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.id}>
+            <tr key={r.id} id={"alert-record-" + r.id} tabIndex={alert?.id === r.id ? -1 : undefined} className={alert?.id === r.id ? "alert-record-highlight" : undefined}>
               <td>{r.expense_date}</td>
               <td>{r.clients?.name || "—"}</td>
               <td>{r.category}</td>

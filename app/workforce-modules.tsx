@@ -1,5 +1,7 @@
 "use client";
 
+import { refreshAlertRecords, useAlertRecordFocus } from "./alert-record";
+
 import {
   ArrowsClockwise,
   CheckCircle,
@@ -56,8 +58,10 @@ const hourlyRateForRole = (role:string, month = currentMonth()) => role === "Cho
 const formatHourlyRate = (rate:number) => rate.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
 export function FindingsManagement({
   canManage = false,
+  alertId,
 }: {
   canManage?: boolean;
+  alertId?: string;
 }) {
   const {year}=useReportingYear(),range=yearRange(year);
   const [rows, setRows] = useState<Finding[]>([]),
@@ -71,22 +75,22 @@ export function FindingsManagement({
     severity: "Media",
     description: "",
   });
+  useAlertRecordFocus(alertId, loading);
   const load = useCallback(async () => {
     if (!supabase) return;
     setLoading(true);
-    const r = await supabase
+    let query = supabase
       .from("findings")
       .select(
         "id,category,severity,description,status,created_at,vehicles(name,plate)",
       )
-      .gte("created_at",`${range.start}T00:00:00`)
-      .lte("created_at",`${range.end}T23:59:59`)
-      .order("created_at", { ascending: false })
-      .limit(100);
+      .order("created_at", { ascending: false });
+    query = alertId ? query.eq("id", alertId) : query.gte("created_at", range.start + "T00:00:00").lte("created_at", range.end + "T23:59:59").limit(100);
+    const r = await query;
     if (r.error) setError(r.error.message);
     else setRows((r.data || []) as unknown as Finding[]);
     setLoading(false);
-  }, [range.start,range.end]);
+  }, [range.start,range.end,alertId]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -118,9 +122,15 @@ export function FindingsManagement({
         resolved_at: status === "Resuelto" ? new Date().toISOString() : null,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", id);
-    if (r.error) setError(r.error.message);
-    else await load();
+      .eq("id", id)
+      .select("status")
+      .maybeSingle();
+    if (r.error || r.data?.status !== status) setError(r.error?.message || "No se confirmó el nuevo estado de la incidencia.");
+    else {
+      setError("");
+      refreshAlertRecords();
+      await load();
+    }
   }
   return (
     <main className="content">
@@ -226,7 +236,7 @@ export function FindingsManagement({
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.id}>
+                  <tr key={r.id} id={"alert-record-" + r.id} tabIndex={alertId === r.id ? -1 : undefined} className={alertId === r.id ? "alert-record-highlight" : undefined}>
                     <td>
                       {new Date(r.created_at).toLocaleDateString("es-PE")}
                     </td>

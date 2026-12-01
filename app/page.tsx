@@ -1,5 +1,7 @@
 "use client";
 
+import { alertRecordsChanged, type AlertRecord } from "./alert-record";
+
 import {
   ArrowRight,
   Bell,
@@ -32,7 +34,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import type { Session } from "@supabase/supabase-js";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LoginScreen } from "./login-screen";
 import { PendingApproval, TeamManagement } from "./team-management";
 import { ServicesManagement } from "./services-management";
@@ -53,7 +55,7 @@ import { AttendanceManagement } from "./attendance-management";
 import { GpsLive } from "./gps-live";
 import { PwaInstall } from "./pwa-install";
 import { FuelReport } from "./fuel-report";
-import { AdminDailyClientMetrics, AdminGrowthFindingsObjectives, AdminWeeklyOperations, AdminWeeklyReports, DailyDeliveryRegister, WorkerDailyClientMetrics, WorkerWeeklyServiceSummary } from "./admin-weekly-reports";
+import { AdminGrowthFindingsObjectives, AdminWeeklyOperations, AdminWeeklyReports, DailyDeliveryRegister, WorkerDailyClientMetrics, WorkerWeeklyServiceSummary } from "./admin-weekly-reports";
 import { ReportingYearPicker, ReportingYearProvider } from "./reporting-year";
 import { StaffAlertReceiver, StaffAlertsManagement } from "./staff-alerts";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
@@ -128,12 +130,12 @@ function Sidebar({
         ["Resumen", House],
         ["Operaciones", SteeringWheel],
         ["GPS en vivo", MapPin],
-        ["Registro de entregas diario", ListChecks],
         ["Facturación", Receipt],
         ["Caja y gastos", CurrencyDollar],
         ["Reportes mensuales", ChartLineUp],
         ["Flota", Car],
         ["Marcaciones", Clock],
+        ["Incidencias", WarningCircle],
         ["Alertas al personal", Bell],
         ["Equipo", Users],
       ]
@@ -318,19 +320,25 @@ function Header({
   role,
   email,
   onNavigate,
+  onOpenRecord,
   onShowGuide,
   onSignOut,
 }: {
   role: Role;
   email: string;
   onNavigate: (view: string) => void;
+  onOpenRecord: (record: AlertRecord) => void;
   onShowGuide: () => void;
   onSignOut: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [noticeError, setNoticeError] = useState("");
+  const [busyService, setBusyService] = useState("");
+  const noticeSequence = useRef(0);
+  const refreshNotices = useRef<() => void>(() => {});
   const [notices, setNotices] = useState({
-    findings: 0,
-    expenses: 0,
+    findings: [] as Array<{ id: string; description: string }>,
+    expenses: [] as Array<{ id: string; expense_date: string; concept: string }>,
     voucherCount: 0,
     voucherTotal: 0,
     weeklyTotal: 0,
@@ -350,16 +358,18 @@ function Header({
     weekStart.setHours(0, 0, 0, 0);
     weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
     const weekDate = weekStart.toISOString().slice(0, 10);
+    let cancelled = false;
     const loadNotices = async () => {
+      const request = ++noticeSequence.current;
       const [findingResult, expenseResult, dailyResult, weeklyResult, serviceResult] =
         await Promise.all([
           client
             .from("findings")
-            .select("id", { count: "exact", head: true })
+            .select("id,description").order("created_at", { ascending: false })
             .in("status", ["Abierto", "En revisión"]),
           client
             .from("expenses")
-            .select("id,amount,receipt_url")
+            .select("id,expense_date,concept").order("expense_date", { ascending: false })
             .eq("source_system", "dcs_app")
             .eq("status", "Pendiente"),
           client
@@ -385,9 +395,10 @@ function Header({
             .order("service_date", { ascending: false })
             .limit(20),
         ]);
+      if (cancelled || request !== noticeSequence.current) return;
       setNotices({
-        findings: findingResult.count ?? 0,
-        expenses: expenseResult.data?.length ?? 0,
+        findings: findingResult.data ?? [],
+        expenses: expenseResult.data ?? [],
         voucherCount: dailyResult.data?.length ?? 0,
         voucherTotal:
           dailyResult.data?.reduce(
@@ -409,11 +420,13 @@ function Header({
         }>,
       });
     };
+    refreshNotices.current = () => void loadNotices();
     void loadNotices();
     const refreshTimer = window.setInterval(() => void loadNotices(), 30000);
     const refreshOnFocus = () => void loadNotices();
     window.addEventListener("focus", refreshOnFocus);
-    if (role !== "Administrador") return () => { window.clearInterval(refreshTimer); window.removeEventListener("focus", refreshOnFocus); };
+    if (role !== "Administrador") return () => { cancelled = true; window.clearInterval(refreshTimer); window.removeEventListener("focus", refreshOnFocus); };
+    window.addEventListener(alertRecordsChanged, refreshOnFocus);
     const channel = client
       .channel("admin-operational-alerts")
       .on(
@@ -426,30 +439,41 @@ function Header({
         { event: "*", schema: "public", table: "services" },
         () => void loadNotices(),
       )
+      .on("postgres_changes", { event: "*", schema: "public", table: "findings" }, () => void loadNotices())
       .subscribe();
     return () => {
+      cancelled = true;
       window.clearInterval(refreshTimer);
       window.removeEventListener("focus", refreshOnFocus);
+      window.removeEventListener(alertRecordsChanged, refreshOnFocus);
       void client.removeChannel(channel);
     };
   }, [role]);
   const handleBillingAlert = async (serviceId: string, action: "invoiced" | "tomorrow") => {
-    if (!supabase) return;
+    if (!supabase || busyService) return;
+    setBusyService(serviceId);
+    setNoticeError("");
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     tomorrow.setHours(8, 0, 0, 0);
     const update = action === "invoiced"
       ? { invoiced: true, billing_remind_at: null, updated_at: new Date().toISOString() }
       : { billing_remind_at: tomorrow.toISOString(), updated_at: new Date().toISOString() };
-    const result = await supabase.from("services").update(update).eq("id", serviceId);
-    if (!result.error) {
+    const result = await supabase.from("services").update(update).eq("id", serviceId).select("id").maybeSingle();
+    if (!result.error && result.data) {
+      noticeSequence.current++;
       setNotices((current) => ({
         ...current,
         billableServices: current.billableServices.filter((service) => service.id !== serviceId),
       }));
+      refreshNotices.current();
+    } else {
+      setNoticeError(result.error?.message || "No se confirmó el cambio de la alerta.");
     }
+    setBusyService("");
   };
-  const total = notices.findings + notices.expenses + notices.billableServices.length;
+  const openRecord = (record: AlertRecord) => { onOpenRecord(record); setOpen(false); };
+  const total = notices.findings.length + notices.expenses.length + notices.billableServices.length;
   const todayLabel = new Intl.DateTimeFormat("es-PE", {
     weekday: "long",
     day: "numeric",
@@ -476,7 +500,7 @@ function Header({
         <div className="notification-wrap">
           <button
             className="icon-button"
-            onClick={() => setOpen(!open)}
+            onClick={() => { if (!open) refreshNotices.current(); setOpen(!open); }}
             aria-label="Notificaciones"
           >
             <Bell size={21} />
@@ -485,7 +509,8 @@ function Header({
           {open && (
             <div className="notification-menu">
               <strong>Notificaciones</strong>
-              {role === "Administrador" && (
+              {noticeError && <p className="module-error" role="alert">{noticeError}</p>}
+              {role === "Administrador" && notices.billableServices.length > 0 && (
                 <div className="billing-alert">
                   <CurrencyDollar size={18} />
                   <span>
@@ -493,25 +518,19 @@ function Header({
                       {notices.billableServices.length} entregas completadas pendientes de facturar
                     </b>
                     <small>Revisar y facturar al cierre del día.</small>
-                    {notices.billableServices.slice(0, 3).map((service) => (
+                    {notices.billableServices.map((service) => (
                       <span className="billing-alert-item" key={service.id}>
                         <small>
                           {service.service_date} · Pedido entregado en {service.destination || "destino registrado"} · {service.clients?.name || "Cliente pendiente"} · {service.vehicles?.plate || "Sin unidad"}
                         </small>
                         <span>
-                          <button onClick={() => void handleBillingAlert(service.id, "invoiced")}>Ya facturado</button>
-                          <button className="remind-button" onClick={() => void handleBillingAlert(service.id, "tomorrow")}>Recordar mañana</button>
+                          <button onClick={() => openRecord({ kind: "billable", id: service.id, date: service.service_date })}>Ver entrega</button>
+                          <button disabled={Boolean(busyService)} onClick={() => void handleBillingAlert(service.id, "invoiced")}>Ya facturado</button>
+                          <button disabled={Boolean(busyService)} className="remind-button" onClick={() => void handleBillingAlert(service.id, "tomorrow")}>Recordar mañana</button>
                         </span>
                       </span>
                     ))}
-                    <button className="go-billing-button"
-                      onClick={() => {
-                        onNavigate("Facturación");
-                        setOpen(false);
-                      }}
-                    >
-                      Ir a facturar
-                    </button>
+
                   </span>
                 </div>
               )}
@@ -537,18 +556,13 @@ function Header({
                   </span>
                 </div>
               )}
-              <div>
-                <WarningCircle size={18} />
-                <span>
-                  <b>{notices.findings} incidencias</b> abiertas o en revisión
-                </span>
-              </div>
-              <div>
-                <Receipt size={18} />
-                <span>
-                  <b>{notices.expenses} gastos</b> pendientes de revisión
-                </span>
-              </div>
+              {role === "Administrador" && notices.findings.map(finding => <div key={finding.id}>
+                <WarningCircle size={18} /><button type="button" className="alert-record-link" onClick={() => openRecord({ kind: "finding", id: finding.id })}>{finding.description}</button>
+              </div>)}
+              {role === "Administrador" && notices.expenses.map(expense => <div key={expense.id}>
+                <Receipt size={18} /><button type="button" className="alert-record-link" onClick={() => openRecord({ kind: "expense", id: expense.id, date: expense.expense_date })}>{expense.concept}</button>
+              </div>)}
+              {role !== "Administrador" && notices.findings.length > 0 && <button type="button" onClick={() => { onNavigate("Incidencias"); setOpen(false); }}>Incidencias abiertas: {notices.findings.length}</button>}
               {total === 0 && <small>Todo está al día.</small>}
             </div>
           )}
@@ -917,7 +931,7 @@ const adminGuide:GuideStep[]=[
   {view:"Resumen",title:"Resumen",description:"Consulta indicadores en tiempo real, alertas y genera reportes gerenciales en CSV o PDF."},
   {view:"Operaciones",title:"Operaciones",description:"Programa servicios, asigna personal y unidades, y controla el estado de cada recorrido."},
   {view:"GPS en vivo",title:"GPS en vivo",description:"Revisa la ubicación enviada por Inkacel y abre el mapa completo cuando necesites más detalle."},
-  {view:"Registro de entregas diario",title:"Registro de entregas diario",description:"Consulta las entregas del día, clientes, unidades, kilometraje, duración y estado."},
+  {view:"Operaciones",title:"Consultar otras salidas",description:"Consulta entregas por día o mes, año y cliente en Operaciones."},
   {view:"Facturación",title:"Facturación",description:"Convierte servicios cerrados en facturas y controla importes cobrados o pendientes."},
   {view:"Caja y gastos",title:"Caja y gastos",description:"Revisa comprobantes, aprueba o rechaza gastos y descarga la carpeta semanal."},
   {view:"Flota",title:"Flota",description:"Administra placas, kilometraje, combustible y disponibilidad de las unidades."},
@@ -950,22 +964,24 @@ function Dashboard({ session }: { session: Session }) {
   const owner = role === "Administrador";
   const operationsManager = owner;
   const defaultView=owner?"Resumen":"Mi ruta";
-  const allowedViews=useMemo(()=>owner?["Resumen","Operaciones","GPS en vivo","Registro de entregas diario","Facturación","Caja y gastos","Reportes mensuales","Flota","Marcaciones","Alertas al personal","Equipo"]:["Mi ruta","Registro de entregas diario","Gastos","Mis horas","Incidencias"],[owner]);
+  const allowedViews=useMemo(()=>owner?["Resumen","Operaciones","GPS en vivo","Facturación","Caja y gastos","Reportes mensuales","Flota","Marcaciones","Incidencias","Alertas al personal","Equipo"]:["Mi ruta","Registro de entregas diario","Gastos","Mis horas","Incidencias"],[owner]);
   const viewKey=`dcs_last_view_${session.user.id}_${role}`;
   const [view, setView] = useState(defaultView);
+  const [alertRecord, setAlertRecord] = useState<AlertRecord>();
+  const [consultDeliveries, setConsultDeliveries] = useState(false);
   const [showGuide,setShowGuide]=useState(false);
   const [showRouteAlert,setShowRouteAlert]=useState(false);
   const guideKey=`dcs_guide_v1_${session.user.id}_${role}`;
-  const navigateView=useCallback((next:string,replace=false)=>{
+  const navigateView=useCallback((next:string,replace=false,record?:AlertRecord)=>{
     if(!allowedViews.includes(next))return;
-    setView(next);localStorage.setItem(viewKey,next);
-    const state={...window.history.state,dcsView:next};
+    setView(next);setAlertRecord(record);setConsultDeliveries(false);localStorage.setItem(viewKey,next);
+    const state={...window.history.state,dcsView:next,dcsAlert:record};
     if(replace)window.history.replaceState(state,"");else window.history.pushState(state,"");
   },[allowedViews,viewKey]);
   useEffect(()=>{
     const saved=localStorage.getItem(viewKey),initial=saved&&allowedViews.includes(saved)?saved:defaultView;
     setView(initial);window.history.replaceState({...window.history.state,dcsView:initial},"");
-    const restore=(event:PopStateEvent)=>{const previous=event.state?.dcsView;const next=allowedViews.includes(previous)?previous:(localStorage.getItem(viewKey)||defaultView);setView(allowedViews.includes(next)?next:defaultView);localStorage.setItem(viewKey,allowedViews.includes(next)?next:defaultView)};
+    const restore=(event:PopStateEvent)=>{setAlertRecord(event.state?.dcsAlert);setConsultDeliveries(false);const previous=event.state?.dcsView;const next=allowedViews.includes(previous)?previous:(localStorage.getItem(viewKey)||defaultView);setView(allowedViews.includes(next)?next:defaultView);localStorage.setItem(viewKey,allowedViews.includes(next)?next:defaultView)};
     window.addEventListener("popstate",restore);return()=>window.removeEventListener("popstate",restore);
   },[allowedViews,defaultView,viewKey]);
   useEffect(()=>{setShowGuide(localStorage.getItem(guideKey)!=="completed")},[guideKey]);
@@ -978,6 +994,10 @@ function Dashboard({ session }: { session: Session }) {
     sessionStorage.removeItem("dcs_temporary_session");
     void supabase?.auth.signOut();
   };
+  const openAlertRecord = (record: AlertRecord) => {
+    const destination = { service: "Operaciones", billable: "Facturación", invoice: "Facturación", finding: "Incidencias", expense: "Caja y gastos" }[record.kind];
+    navigateView(destination, false, record);
+  };
   const content =
     view === "Registro de entregas diario" ? (
       <DailyDeliveryRegister administrator={owner} />
@@ -988,11 +1008,13 @@ function Dashboard({ session }: { session: Session }) {
     ) : owner && view === "Alertas al personal" ? (
       <StaffAlertsManagement session={session} />
     ) : operationsManager && view === "Operaciones" ? (
-      <ServicesManagement />
+      <><div className="content operation-history-toggle"><button className="secondary" type="button" onClick={() => setConsultDeliveries(value => !value)}>{consultDeliveries ? "Volver a la agenda operativa" : "Consultar otras salidas"}</button></div>
+      <div hidden={consultDeliveries}><ServicesManagement key={alertRecord?.id || "operations"} alertId={alertRecord?.kind === "service" ? alertRecord.id : undefined} /></div>
+      {consultDeliveries && <div className="content"><DailyDeliveryRegister administrator embedded /></div>}</>
     ) : operationsManager && view === "GPS en vivo" ? (
       <GpsLive />
     ) : view === "Incidencias" ? (
-      <FindingsManagement canManage={operationsManager} />
+      <FindingsManagement key={alertRecord?.id || "findings"} canManage={operationsManager} alertId={alertRecord?.kind === "finding" ? alertRecord.id : undefined} />
     ) : !operationsManager && view === "Mis horas" ? (
       <><WorkerWeeklyServiceSummary/><WorkerDailyClientMetrics/><HoursManagement role={role as "Chofer" | "Auxiliar"} userId={session.user.id} /></>
     ) : !operationsManager && view === "Gastos" ? (
@@ -1002,15 +1024,15 @@ function Dashboard({ session }: { session: Session }) {
         initialAction="expense"
       />
     ) : owner && view === "Facturación" ? (
-      <BillingManagement />
+      <BillingManagement key={alertRecord?.id || "billing"} alert={alertRecord} />
     ) : owner && view === "Caja y gastos" ? (
-      <ExpensesManagement />
+      <ExpensesManagement key={alertRecord?.id || "expenses"} alert={alertRecord} />
     ) : owner && view === "Reportes mensuales" ? (
-      <><AdminGrowthFindingsObjectives/><AdminWeeklyOperations/><AdminDailyClientMetrics/><AdminWeeklyReports /></>
+      <><AdminGrowthFindingsObjectives/><AdminWeeklyOperations/><AdminWeeklyReports /></>
     ) : owner && view === "Flota" ? (
       <FleetManagement />
     ) : owner ? (
-    <><LiveOwnerDashboard onNavigate={navigateView} /><FuelReport /></>
+    <><LiveOwnerDashboard onNavigate={navigateView} onOpenRecord={openAlertRecord} /><FuelReport /></>
     ) : (
       <OperativePortal role={role as "Chofer" | "Auxiliar"} session={session} />
     );
@@ -1022,6 +1044,7 @@ function Dashboard({ session }: { session: Session }) {
           role={role}
           email={session.user.email ?? "Usuario DCS"}
           onNavigate={navigateView}
+          onOpenRecord={openAlertRecord}
           onShowGuide={()=>setShowGuide(true)}
           onSignOut={signOut}
         />
