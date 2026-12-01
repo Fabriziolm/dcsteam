@@ -514,17 +514,21 @@ export function AdminWorkHoursReport() {
     if (!person.active && !entries.length) return [];
     return [{ person, ...summarizeWorkerPay(entries, holidays, person.role, period.weeks, today) }];
   });
-  const total = payroll.reduce((sum, row) => sum + Math.round(row.totalPay * 100), 0) / 100;
   return <section className="panel admin-hours-report">
     <div className="panel-title"><div><h3>Pago por semanas</h3><p>{period.weeks.length} semanas · {period.label}</p></div></div>
     <div className="admin-hours-controls"><label>Período de pago<select value={periodStart} onChange={event => { setLoading(true); setPeriodStart(event.target.value); }}>
       {workerPayPeriods(today).map(item => <option key={item.start} value={item.start}>{item.label}</option>)}
     </select></label></div>
     {loading ? <p>Cargando marcaciones…</p> : error ? <p className="module-error">{error}</p> : <>
-      <div className="report-summary"><div><span>Pago total estimado</span><strong>S/ {total.toFixed(2)}</strong></div></div>
-      <div className="table-scroll"><table className="data-table"><thead><tr><th>Trabajador</th><th>Cargo</th><th>Horas reconocidas</th><th>Almuerzos</th><th>Salidas pendientes</th><th>Pago estimado</th></tr></thead><tbody>
-        {payroll.map(row => <tr key={row.person.id}><td>{row.person.full_name || row.person.email}</td><td>{row.person.role}</td><td>{Math.floor(row.recognizedMinutes / 60)}h {row.recognizedMinutes % 60}m</td><td>{row.lunches} · S/ {row.lunchPay.toFixed(2)}</td><td>{row.pendingDays}</td><td><strong>S/ {row.totalPay.toFixed(2)}</strong></td></tr>)}
-      </tbody></table></div>
+      {payroll.length ? <div className="individual-pay-grid">
+        {payroll.map(row => <article className="individual-pay" key={row.person.id}>
+          <h4>{row.person.full_name || row.person.email || "Trabajador"}</h4>
+          <p>{row.person.role}</p>
+          <div><span>Pago estimado</span> <strong>S/ {row.totalPay.toFixed(2)}</strong></div>
+          <small>{Math.floor(row.recognizedMinutes / 60)} h {row.recognizedMinutes % 60} min reconocidos · {row.lunches} almuerzo{row.lunches === 1 ? "" : "s"} (S/ {row.lunchPay.toFixed(2)})</small>
+          {row.pendingDays > 0 && <small>{row.pendingDays} salida{row.pendingDays === 1 ? "" : "s"} pendiente{row.pendingDays === 1 ? "" : "s"}</small>}
+        </article>)}
+      </div> : <p>No hay trabajadores para mostrar en este período.</p>}
     </>}
   </section>;
 }

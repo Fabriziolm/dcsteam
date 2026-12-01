@@ -4,13 +4,11 @@ import {
   ArrowsClockwise,
   Camera,
   CheckCircle,
-  Clock,
   MapPin,
-  Plus,
   SpinnerGap,
   WarningCircle,
 } from "@phosphor-icons/react";
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useReportingYear, yearRange } from "./reporting-year";
 
@@ -76,18 +74,10 @@ export function AttendanceManagement() {
   const today = new Date().toISOString().slice(0, 10);
   const [rows, setRows] = useState<AttendanceEntry[]>([]);
   const [people, setPeople] = useState<Record<string, string>>({});
-  const [profileRows, setProfileRows] = useState<Array<{ id: string; name: string }>>([]);
   const [corrections, setCorrections] = useState<AttendanceCorrection[]>([]);
   const [loading, setLoading] = useState(true);
   const [openingPhoto, setOpeningPhoto] = useState("");
   const [reviewingCorrection, setReviewingCorrection] = useState("");
-  const [savingManual, setSavingManual] = useState(false);
-  const [manualWorkerIds, setManualWorkerIds] = useState<string[]>([]);
-  const [manual, setManual] = useState({
-    date: today,
-    clockIn: "07:15",
-    clockOut: "15:42",
-  });
   const [report, setReport] = useState({
     start: `${year}-09-28`,
     end: today,
@@ -134,7 +124,6 @@ export function AttendanceManagement() {
           normalizedProfiles.map((profile) => [profile.id, profile.name]),
         ),
       );
-      setProfileRows(normalizedProfiles);
       setCorrections((requests.data || []) as AttendanceCorrection[]);
     }
     setLoading(false);
@@ -214,75 +203,6 @@ export function AttendanceManagement() {
     setReviewingCorrection("");
   }
 
-  function toggleManualWorker(userId: string) {
-    setManualWorkerIds((current) =>
-      current.includes(userId)
-        ? current.filter((id) => id !== userId)
-        : [...current, userId],
-    );
-  }
-
-  async function saveManualAttendance(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!supabase || manualWorkerIds.length === 0) {
-      setError("Selecciona al menos un trabajador.");
-      return;
-    }
-    const clockIn = new Date(`${manual.date}T${manual.clockIn}:00`);
-    const clockOut = new Date(`${manual.date}T${manual.clockOut}:00`);
-    if (
-      !manual.date ||
-      Number.isNaN(clockIn.getTime()) ||
-      Number.isNaN(clockOut.getTime()) ||
-      clockOut <= clockIn
-    ) {
-      setError("Revisa la fecha y los horarios. La salida debe ser posterior a la entrada.");
-      return;
-    }
-    setSavingManual(true);
-    setError("");
-    setMessage("");
-    const existing = await supabase
-      .from("time_entries")
-      .select("user_id")
-      .eq("work_date", manual.date)
-      .in("user_id", manualWorkerIds);
-    if (existing.error) {
-      setError(existing.error.message);
-      setSavingManual(false);
-      return;
-    }
-    const existingIds = new Set((existing.data || []).map((row) => row.user_id));
-    const newIds = manualWorkerIds.filter((id) => !existingIds.has(id));
-    if (newIds.length === 0) {
-      setError("Los trabajadores seleccionados ya tienen una marcación en esa fecha. No se modificó ningún registro.");
-      setSavingManual(false);
-      return;
-    }
-    const result = await supabase.from("time_entries").insert(
-      newIds.map((userId) => ({
-        user_id: userId,
-        work_date: manual.date,
-        clock_in: clockIn.toISOString(),
-        clock_out: clockOut.toISOString(),
-        break_minutes: 0,
-        status: "Cerrada",
-        notes: "Marcación manual registrada por administración.",
-      })),
-    );
-    if (result.error) {
-      setError(result.error.message);
-    } else {
-      const skipped = manualWorkerIds.length - newIds.length;
-      setMessage(
-        `${newIds.length} marcación${newIds.length === 1 ? "" : "es"} registrada${newIds.length === 1 ? "" : "s"}${skipped ? ` · ${skipped} ya existía${skipped === 1 ? "" : "n"}` : ""}.`,
-      );
-      setManualWorkerIds([]);
-      await load();
-    }
-    setSavingManual(false);
-  }
-
   const attendanceStatus = useMemo(() => {
     const relevant = rows.filter(
       (row) => row.work_date >= report.start && row.work_date <= report.end,
@@ -337,7 +257,7 @@ export function AttendanceManagement() {
         <div>
           <span className="live-dot">AUDITORÍA DE ASISTENCIA</span>
           <h2>Marcaciones del personal</h2>
-          <p>Registra faltantes, revisa evidencias y consolida horas desde un solo lugar.</p>
+          <p>Revisa las marcaciones, sus evidencias y las solicitudes de corrección.</p>
         </div>
         <button className="primary" disabled={loading} onClick={() => void load()}>
           <ArrowsClockwise className={loading ? "spin" : ""} size={19} />
@@ -348,43 +268,9 @@ export function AttendanceManagement() {
       {error && <div className="module-error"><WarningCircle size={20} />{error}</div>}
       {message && <div className="module-success"><CheckCircle size={20} />{message}</div>}
 
-      <section className="panel manual-attendance-panel">
-        <div className="manual-attendance-heading">
-          <div>
-            <span>Registro administrativo</span>
-            <h3>Agregar una jornada faltante</h3>
-            <p>Selecciona uno o varios trabajadores. Los registros existentes no se sobrescriben.</p>
-          </div>
-          <Clock size={30} />
-        </div>
-        <form onSubmit={saveManualAttendance}>
-          <fieldset>
-            <legend>Trabajadores</legend>
-            <div className="manual-worker-grid">
-              {profileRows.map((person) => (
-                <label className={manualWorkerIds.includes(person.id) ? "selected" : ""} key={person.id}>
-                  <input type="checkbox" checked={manualWorkerIds.includes(person.id)} onChange={() => toggleManualWorker(person.id)} />
-                  <span>{person.name}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <div className="manual-time-grid">
-            <label>Fecha<input type="date" required max={today} value={manual.date} onChange={(event) => setManual((current) => ({ ...current, date: event.target.value }))} /></label>
-            <label>Entrada<input type="time" required value={manual.clockIn} onChange={(event) => setManual((current) => ({ ...current, clockIn: event.target.value }))} /></label>
-            <label>Salida<input type="time" required value={manual.clockOut} onChange={(event) => setManual((current) => ({ ...current, clockOut: event.target.value }))} /></label>
-            <button className="primary" disabled={savingManual || manualWorkerIds.length === 0} type="submit">
-              {savingManual ? <SpinnerGap className="spin" size={18} /> : <Plus size={18} />}
-              Registrar {manualWorkerIds.length || ""} jornada{manualWorkerIds.length === 1 ? "" : "s"}
-            </button>
-          </div>
-        </form>
-      </section>
-
       <section className="panel attendance-status-panel">
         <div className="panel-title">
-          <div><span>ESTADO DEL PERÍODO</span><h3>Horas y almuerzos</h3></div>
-          <b className="status blue-status">Solo salidas reales</b>
+          <div><h3>Control de asistencia por fechas</h3></div>
         </div>
         <div className="attendance-report-controls">
           <label>Desde<input type="date" value={report.start} max={report.end} onChange={(event) => setReport((current) => ({ ...current, start: event.target.value }))} /></label>
@@ -407,7 +293,7 @@ export function AttendanceManagement() {
             </tbody>
           </table>
         </div>
-        <p className="attendance-report-note">Se reconoce un almuerzo cuando una jornada cerrada supera 10 horas. Las jornadas abiertas permanecen pendientes y no suman horas ni almuerzos.</p>
+        <p className="attendance-report-note">Este control muestra horas netas y almuerzos de las jornadas cerradas en las fechas elegidas. Las jornadas abiertas se muestran como pendientes. Consulta el importe y los feriados reconocidos en Pago por semanas.</p>
       </section>
 
       {corrections.length > 0 && (

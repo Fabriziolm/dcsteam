@@ -133,3 +133,10 @@
 .mileage-distribution li{display:grid;grid-template-columns:.65rem minmax(0,1fr) auto;align-items:center;gap:.5rem;margin:.4rem 0;font-size:.8rem}
 .mileage-distribution li i{height:.65rem;border-radius:50%}
 @media(max-width:560px){.billing-period-filter.invoice-period-filter{grid-template-columns:minmax(0,1fr)}}
+.individual-pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.individual-pay{min-width:0;padding:14px;background:#f4f8fa;border-radius:12px}
+.individual-pay h4,.individual-pay p{margin:0 0 4px;overflow-wrap:anywhere}
+.individual-pay p,.individual-pay small{color:var(--muted)}
+.individual-pay div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:10px 0}
+.individual-pay strong{font-size:1.25rem}
+.individual-pay small{display:block;margin-top:4px}
