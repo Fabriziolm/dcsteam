@@ -19,6 +19,7 @@ import {
 import type { Session } from "@supabase/supabase-js";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { getWorkerPayPeriod, limaDate, summarizeWorkerPay } from "../lib/worker-pay-period";
 
 type Role = "Chofer" | "Auxiliar";
 type Client = { id: string; name: string };
@@ -40,8 +41,6 @@ const localDateKey = (date = new Date()) => {
   const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
   return offsetDate.toISOString().slice(0, 10);
 };
-const attendanceHourlyRate = (role: Role, date: string) =>
-  role === "Chofer" ? 10.41 : date < "2026-10-01" ? 6.77 : 1500 / 24 / 8;
 type Service = {
   id: string;
   service_date: string;
@@ -65,6 +64,7 @@ type PersonalAttendance = {
   clock_out: string | null;
   break_minutes: number;
 };
+type Holiday = { holiday_date: string; credited_hours: number };
 const distanceKm=(a:{lat:number;lng:number},b:{lat:number;lng:number})=>{const radians=(value:number)=>value*Math.PI/180,dLat=radians(b.lat-a.lat),dLng=radians(b.lng-a.lng),lat1=radians(a.lat),lat2=radians(b.lat),value=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLng/2)**2;return 6371*2*Math.atan2(Math.sqrt(value),Math.sqrt(1-value))};
 type Action =
   "attendance" | "attendance-correction" | "km" | "fuel" | "expense" | "finding" | "detail" | "progress" | null;
@@ -117,6 +117,7 @@ export function OperativePortal({
     clock_out: string | null;
   } | null>(null);
   const [attendanceHistory,setAttendanceHistory]=useState<PersonalAttendance[]>([]);
+  const [holidays,setHolidays]=useState<Holiday[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [action, setAction] = useState<Action>(null);
@@ -145,17 +146,13 @@ export function OperativePortal({
   // La fecha operativa debe ser la fecha local del chofer. Con UTC, en Lima la
   // app cambiaba al día siguiente desde las 19:00 y dejaba de mostrar la ruta.
   const today = localDateKey();
-  const attendancePeriodStart = `${today.slice(0,7)}-01`;
-  const attendancePeriodLabel = new Date(`${attendancePeriodStart}T12:00:00`).toLocaleDateString("es-PE", {
-    month: "long",
-    year: "numeric",
-  });
-
+  const payDate = limaDate();
+  const workerPayPeriod = useMemo(() => getWorkerPayPeriod(payDate), [payDate]);
   const loadData = useCallback(async () => {
     if (!supabase) return;
     setLoading(true);
     setError("");
-    const [serviceResult, shiftResult, clientResult, vehicleResult, attendanceResult] =
+    const [serviceResult, shiftResult, clientResult, vehicleResult, attendanceResult, holidayResult] =
       await Promise.all([
         supabase
           .from("services")
@@ -188,16 +185,23 @@ export function OperativePortal({
           .from("time_entries")
           .select("id,work_date,clock_in,clock_out,break_minutes")
           .eq("user_id",session.user.id)
-          .gte("work_date",attendancePeriodStart)
-          .lte("work_date",today)
+          .gte("work_date",workerPayPeriod.start)
+          .lte("work_date",workerPayPeriod.end)
           .order("work_date",{ascending:true}),
+        supabase
+          .from("holidays")
+          .select("holiday_date,credited_hours")
+          .eq("active",true)
+          .gte("holiday_date",workerPayPeriod.start)
+          .lte("holiday_date",workerPayPeriod.end),
       ]);
     if (
       serviceResult.error ||
       shiftResult.error ||
       clientResult.error ||
       vehicleResult.error ||
-      attendanceResult.error
+      attendanceResult.error ||
+      holidayResult.error
     )
       setError(
         serviceResult.error?.message ||
@@ -205,6 +209,7 @@ export function OperativePortal({
           clientResult.error?.message ||
           vehicleResult.error?.message ||
           attendanceResult.error?.message ||
+          holidayResult.error?.message ||
           "No se pudo cargar la jornada.",
       );
     else {
@@ -212,6 +217,7 @@ export function OperativePortal({
       setServices(availableServices);
       setShift(shiftResult.data);
       setAttendanceHistory((attendanceResult.data||[]) as PersonalAttendance[]);
+      setHolidays((holidayResult.data||[]) as Holiday[]);
       const allowedClients = (clientResult.data || []).filter((client) =>
         expenseClientNames.some(
           (name) => normalizeName(name) === normalizeName(client.name),
@@ -239,7 +245,7 @@ export function OperativePortal({
       setVehicles([...new Map([...assignedVehicles,...serviceVehicles].map(vehicle=>[vehicle.id,vehicle])).values()]);
     }
     setLoading(false);
-  }, [attendancePeriodStart, session.user.id, today]);
+  }, [session.user.id, today, workerPayPeriod]);
 
   useEffect(() => {
     void loadData();
@@ -295,20 +301,12 @@ export function OperativePortal({
     [shift],
   );
   const hours = `${String(Math.floor(elapsed / 3600000)).padStart(2, "0")}:${String(Math.floor(elapsed / 60000) % 60).padStart(2, "0")}`;
-  const personalAttendanceSummary=useMemo(()=>attendanceHistory.reduce((summary,row)=>{
-    if(!row.clock_in)return summary;
-    if(!row.clock_out){summary.projectedDays+=1;return summary}
-    const end=new Date(row.clock_out);
-    const minutes=Math.max(0,Math.round((end.getTime()-new Date(row.clock_in).getTime())/60000)-Number(row.break_minutes||0));
-    const lunch=minutes>600;
-    summary.minutes+=minutes;
-    summary.days+=1;
-    summary.lunches+=lunch?1:0;
-    summary.basePay+=minutes/60*attendanceHourlyRate(role,row.work_date);
-    summary.lunchPay+=lunch?20:0;
-    return summary;
-  },{minutes:0,days:0,lunches:0,projectedDays:0,basePay:0,lunchPay:0}),[attendanceHistory,role]);
-  const personalHours=`${Math.floor(personalAttendanceSummary.minutes/60)}h ${personalAttendanceSummary.minutes%60}m`;
+  const personalAttendanceSummary = useMemo(
+    () => summarizeWorkerPay(attendanceHistory, holidays, role, workerPayPeriod.weeks, payDate),
+    [attendanceHistory, holidays, role, workerPayPeriod, payDate],
+  );
+  const personalRecognizedMinutes = personalAttendanceSummary.recognizedMinutes;
+  const personalHours = `${Math.floor(personalRecognizedMinutes / 60)}h ${personalRecognizedMinutes % 60}m`;
 
   function currentPosition() {
     return new Promise<GeolocationPosition>((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }));
@@ -560,16 +558,16 @@ export function OperativePortal({
       {routeMessage&&<div className="module-success"><CheckCircle size={20}/>{routeMessage}</div>}
       <section className="panel personal-hours-panel">
         <div className="personal-hours-heading">
-          <div><span>Mi acumulado</span><h3>{attendancePeriodLabel.charAt(0).toUpperCase()+attendancePeriodLabel.slice(1)} hasta hoy</h3></div>
-          {personalAttendanceSummary.projectedDays>0&&<b>{personalAttendanceSummary.projectedDays} salida{personalAttendanceSummary.projectedDays===1?"":"s"} pendiente{personalAttendanceSummary.projectedDays===1?"":"s"}</b>}
+          <div><span>Mi acumulado</span><h3>{workerPayPeriod.label}</h3></div>
+          {personalAttendanceSummary.pendingDays>0&&<b>{personalAttendanceSummary.pendingDays} salida{personalAttendanceSummary.pendingDays===1?"":"s"} pendiente{personalAttendanceSummary.pendingDays===1?"":"s"}</b>}
         </div>
         <div className="personal-hours-metrics">
-          <div><span>Horas trabajadas</span><strong>{personalHours}</strong></div>
+          <div><span>Horas reconocidas</span><strong>{personalHours}</strong><small>{personalAttendanceSummary.holidayMinutes>0?`Incluye ${Math.floor(personalAttendanceSummary.holidayMinutes/60)}h de feriados`:"Jornadas cerradas del período"}</small></div>
           <div><span>Almuerzos acumulados</span><strong>{personalAttendanceSummary.lunches}</strong><small>Jornadas mayores de 10 horas</small></div>
-          <div><span>Jornadas cerradas</span><strong>{personalAttendanceSummary.days}</strong><small>Dentro del mes en curso</small></div>
-          <div><span>Pago estimado</span><strong>S/ {(personalAttendanceSummary.basePay+personalAttendanceSummary.lunchPay).toFixed(2)}</strong><small>Horas S/ {personalAttendanceSummary.basePay.toFixed(2)} · almuerzos S/ {personalAttendanceSummary.lunchPay.toFixed(2)}</small></div>
+          <div><span>Jornadas cerradas</span><strong>{personalAttendanceSummary.days}</strong><small>Dentro del período de pago</small></div>
+          <div><span>Pago estimado</span><strong>S/ {personalAttendanceSummary.totalPay.toFixed(2)}</strong><small>Horas S/ {personalAttendanceSummary.basePay.toFixed(2)} · almuerzos S/ {personalAttendanceSummary.lunchPay.toFixed(2)}</small></div>
         </div>
-        <p>Las jornadas abiertas no suman horas, almuerzos ni pago hasta registrar la salida real.</p>
+        <p>El cálculo incluye las semanas del período hasta hoy. Las jornadas abiertas se incorporan al registrar la salida.</p>
       </section>
       {role === "Chofer" && <section className="operative-guide panel"><div><span>GUÍA RÁPIDA</span><h3>Cómo registrar tu jornada y servicios</h3></div><ol><li><strong>Inicio de jornada:</strong> registra el KM del tablero y tu ubicación.</li><li><strong>Por cada cliente:</strong> abre el servicio, registra KM inicial y selecciona En ruta.</li><li><strong>Al terminar:</strong> registra KM final y selecciona Completado.</li><li><strong>Peajes y gastos:</strong> súbelos con importe, cliente y comprobante.</li></ol><small>El KM del servicio permite calcular kilómetros y utilidad por cliente.</small></section>}
       <section className="operative-grid">

@@ -13,6 +13,8 @@ import {
 } from "@phosphor-icons/react";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { currentCashBalance, hasPaidAmountDifference, readFinancialRows, summarizeCash, summarizeInvoices } from "../lib/financial-summary";
+import { limaDate } from "../lib/worker-pay-period";
 import { useReportingYear, yearRange } from "./reporting-year";
 
 const monthOptions=["01","02","03","04","05","06","07","08","09","10","11","12"];
@@ -142,16 +144,16 @@ export function BillingManagement() {
     if (!supabase) return;
     setLoading(true);
     const [a, b, c] = await Promise.all([
-      supabase
+      readFinancialRows((start, end) => supabase!
         .from("invoices")
         .select(
           "id,invoice_number,issue_date,amount_with_tax,paid_amount,status,concept,attachment_path,attachment_name,clients(name)",
         )
         .eq("source_system", "google_sheets")
+        .neq("status", "Anulada")
         .gte("issue_date",period.start)
         .lte("issue_date",period.end)
-        .order("issue_date", { ascending: false })
-        .limit(100),
+        .order("issue_date", { ascending: false }).order("id").range(start, end)),
       supabase
         .from("clients")
         .select("id,name")
@@ -212,13 +214,7 @@ export function BillingManagement() {
   }
   const invoiceClients = [...new Set(rows.map(row => row.clients?.name || "Sin cliente"))].sort((a,b)=>a.localeCompare(b,"es-PE")),
     visibleRows = rows.filter(row => clientFilter === "all" || (row.clients?.name || "Sin cliente") === clientFilter),
-    total = visibleRows.reduce((n, r) => n + Number(r.amount_with_tax), 0),
-    pending = visibleRows
-      .filter((r) => invoicePaymentStatus(r) !== "Pagado")
-      .reduce(
-        (n, r) => n + Math.max(0, Number(r.amount_with_tax) - Number(r.paid_amount)),
-        0,
-      );
+    { billed: total, pending } = summarizeInvoices(visibleRows);
   return (
     <main className="content">
       <section className="welcome">
@@ -277,6 +273,8 @@ export function BillingManagement() {
               </td>
               <td>
                 <b className={`table-status ${invoiceStatusTone(invoicePaymentStatus(r))}`}>{invoicePaymentStatus(r)}</b>
+                <div>S/ {Number(r.paid_amount || 0).toFixed(2)} cobrados</div>
+                {hasPaidAmountDifference(r) && <small className="negative-value">Importe por conciliar</small>}
               </td>
               <td>
                 {r.attachment_path ? <><button className="receipt-link" onClick={() => void openInvoiceFile(r.attachment_path!)}><Paperclip size={14} /> Ver factura</button><label className="invoice-attach-replace">{uploadingId===r.id?"Subiendo…":"Reemplazar"}<input type="file" accept="application/pdf" disabled={uploadingId===r.id} onChange={event => { const file=event.target.files?.[0]; if(file) void attachInvoice(r,file); event.target.value=""; }} /></label></> : <label className="receipt-link invoice-attach-label"><Paperclip size={14} /> {uploadingId===r.id?"Subiendo…":"Adjuntar PDF"}<input type="file" accept="application/pdf" disabled={uploadingId===r.id} onChange={event => { const file=event.target.files?.[0]; if(file) void attachInvoice(r,file); event.target.value=""; }} /></label>}
@@ -321,7 +319,6 @@ export function ExpensesManagement() {
   const [rows, setRows] = useState<Expense[]>([]),
     [cashRows, setCashRows] = useState<CashMovement[]>([]),
     [currentCashRows, setCurrentCashRows] = useState<CashMovement[]>([]),
-    [cashOpening, setCashOpening] = useState<{balance_date:string;balance:number;source_key:string}|null>(null),
     [currentCashOpening, setCurrentCashOpening] = useState<{balance_date:string;balance:number;source_key:string}|null>(null),
     [loading, setLoading] = useState(true),
     [downloading, setDownloading] = useState(false),
@@ -331,15 +328,14 @@ export function ExpensesManagement() {
   const load = useCallback(async () => {
     if (!supabase) return;
     setLoading(true);
-    const [r,cash,balance,currentCash,currentBalance] = await Promise.all([
+    const [r,cash,currentCash,currentBalance] = await Promise.all([
       supabase.from("expenses").select("id,expense_date,category,concept,amount,status,receipt_url,vehicles(name,plate),clients(name)").eq("source_system", "dcs_app").gte("expense_date",period.start).lte("expense_date",period.end).order("expense_date", { ascending: false }).limit(500),
-      supabase.from("cash_movements").select("id,source_key,movement_date,movement_type,concept,amount,updated_at").gte("movement_date",period.start).lte("movement_date",period.end).order("movement_date", { ascending: false }).limit(1500),
-      supabase.from("cash_balance_snapshots").select("balance_date,balance,source_key").lte("balance_date",period.end).order("balance_date",{ascending:false}).order("source_key",{ascending:false}).limit(1).maybeSingle(),
-      supabase.from("cash_movements").select("id,source_key,movement_date,movement_type,concept,amount,updated_at").lte("movement_date",new Date().toISOString().slice(0,10)).order("movement_date", { ascending: false }).limit(5000),
-      supabase.from("cash_balance_snapshots").select("balance_date,balance,source_key").lte("balance_date",new Date().toISOString().slice(0,10)).order("balance_date",{ascending:false}).order("source_key",{ascending:false}).limit(1).maybeSingle(),
+      readFinancialRows((start, end) => supabase!.from("cash_movements").select("id,source_key,movement_date,movement_type,concept,amount,updated_at").gte("movement_date",period.start).lte("movement_date",period.end).order("movement_date", { ascending: false }).order("id").range(start, end)),
+      readFinancialRows((start, end) => supabase!.from("cash_movements").select("id,source_key,movement_date,movement_type,concept,amount,updated_at").lte("movement_date",limaDate()).order("movement_date", { ascending: false }).order("id").range(start, end)),
+      supabase.from("cash_balance_snapshots").select("balance_date,balance,source_key").lte("balance_date",limaDate()).order("balance_date",{ascending:false}).order("source_key",{ascending:false}).limit(1).maybeSingle(),
     ]);
-    if (r.error || cash.error || balance.error || currentCash.error || currentBalance.error) setError(r.error?.message || cash.error?.message || balance.error?.message || currentCash.error?.message || currentBalance.error?.message || "No se pudo cargar caja.");
-    else { setRows((r.data || []) as unknown as Expense[]); setCashRows((cash.data || []) as CashMovement[]); setCashOpening(balance.data as {balance_date:string;balance:number;source_key:string}|null); setCurrentCashRows((currentCash.data || []) as CashMovement[]); setCurrentCashOpening(currentBalance.data as {balance_date:string;balance:number;source_key:string}|null); }
+    if (r.error || cash.error || currentCash.error || currentBalance.error) setError(r.error?.message || cash.error?.message || currentCash.error?.message || currentBalance.error?.message || "No se pudo cargar caja.");
+    else { setRows((r.data || []) as unknown as Expense[]); setCashRows((cash.data || []) as CashMovement[]); setCurrentCashRows((currentCash.data || []) as CashMovement[]); setCurrentCashOpening(currentBalance.data as {balance_date:string;balance:number;source_key:string}|null); }
     setLoading(false);
   }, [period.start,period.end]);
   useEffect(() => {
@@ -463,16 +459,8 @@ export function ExpensesManagement() {
   const total = rows
     .filter((r) => r.status !== "Rechazado")
     .reduce((n, r) => n + Number(r.amount), 0);
-  const sheetIncome=cashRows.filter(row=>row.movement_type==="Ingreso").reduce((sum,row)=>sum+Number(row.amount),0);
-  const sheetExpense=cashRows.filter(row=>row.movement_type==="Egreso").reduce((sum,row)=>sum+Number(row.amount),0);
-  const sheetRow=(sourceKey:string)=>Number(sourceKey.split(":")[1])||0;
-  // Se compara la fila original, no solo la fecha: puede haber movimientos el
-  // mismo día escritos debajo del TOTAL y también deben afectar el saldo.
-  const movementsAfterClose=cashOpening?cashRows.filter(row=>sheetRow(row.source_key)>sheetRow(cashOpening.source_key)):cashRows;
-  const movementAfterCloseNet=movementsAfterClose.reduce((sum,row)=>sum+(row.movement_type==="Ingreso"?1:-1)*Number(row.amount),0);
-  const sheetBalance=(cashOpening?Number(cashOpening.balance):0)+movementAfterCloseNet;
-  const currentMovementsAfterClose=currentCashOpening?currentCashRows.filter(row=>sheetRow(row.source_key)>sheetRow(currentCashOpening.source_key)):currentCashRows;
-  const currentBalance=(currentCashOpening?Number(currentCashOpening.balance):0)+currentMovementsAfterClose.reduce((sum,row)=>sum+(row.movement_type==="Ingreso"?1:-1)*Number(row.amount),0);
+  const { income: sheetIncome, expense: sheetExpense } = summarizeCash(cashRows);
+  const currentBalance = currentCashBalance(currentCashRows, currentCashOpening);
   const weekStart = new Date();
   weekStart.setHours(0, 0, 0, 0);
   weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));

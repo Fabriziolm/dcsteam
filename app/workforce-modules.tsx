@@ -14,6 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { getWorkerPayPeriod, limaDate, payDateLabel, summarizeWorkerPay, workerPayPeriods } from "../lib/worker-pay-period";
 import { useReportingYear, yearRange } from "./reporting-year";
 
 type Finding = {
@@ -53,21 +54,6 @@ const currentMonth = () => {
 };
 const hourlyRateForRole = (role:string, month = currentMonth()) => role === "Chofer" ? DRIVER_HOURLY_RATE : month >= AUXILIARY_RATE_EFFECTIVE_MONTH ? AUXILIARY_HOURLY_RATE : AUXILIARY_PREVIOUS_HOURLY_RATE;
 const formatHourlyRate = (rate:number) => rate.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
-const mondayForDate = (value:string) => {
-  const date = new Date(`${value}T12:00:00`);
-  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
-  return date.toISOString().slice(0, 10);
-};
-const monthWeekStarts = (month:string) => {
-  const first = new Date(`${month}-01T12:00:00`), last = new Date(first.getFullYear(), first.getMonth() + 1, 0, 12);
-  const monday = new Date(first);
-  monday.setDate(first.getDate() - ((first.getDay() + 6) % 7));
-  const weeks:string[] = [];
-  for (const cursor = monday; cursor <= last; cursor.setDate(cursor.getDate() + 7)) weeks.push(cursor.toISOString().slice(0, 10));
-  return weeks;
-};
-const attendanceMinutes = (row:AdminAttendance) => row.clock_in && row.clock_out ? Math.max(0, (new Date(row.clock_out).getTime() - new Date(row.clock_in).getTime()) / 60000 - Number(row.break_minutes || 0)) : 0;
-
 export function FindingsManagement({
   canManage = false,
 }: {
@@ -279,87 +265,57 @@ export function FindingsManagement({
   );
 }
 
-export function HoursManagement({role}:{role:"Chofer"|"Auxiliar"}) {
+export function HoursManagement({role,userId}:{role:"Chofer"|"Auxiliar";userId:string}) {
+  const today = limaDate();
+  const [periodStart, setPeriodStart] = useState(() => getWorkerPayPeriod(today).start);
+  const workerPayPeriod = useMemo(() => getWorkerPayPeriod(periodStart), [periodStart]);
+  const workerPayWeeks = workerPayPeriod.weeks;
   const [rows, setRows] = useState<Entry[]>([]),
+    [payRows,setPayRows]=useState<Entry[]>([]),
     [holidays,setHolidays]=useState<Holiday[]>([]),
     [importedHours,setImportedHours]=useState<ImportedWorkHour[]>([]),
-    [selectedWeeks,setSelectedWeeks]=useState<string[]>([]),
-    [selectedLunches,setSelectedLunches]=useState<Record<string,number>>({}),
+    [selectedWeeks,setSelectedWeeks]=useState<string[]>(() => workerPayWeeks.map(week => week.start)),
     [loading, setLoading] = useState(true),
+    [historyError, setHistoryError] = useState(""),
     [error, setError] = useState("");
   useEffect(() => {
     if (!supabase) return;
+    let cancelled = false;
+    setLoading(true);
     void Promise.all([
-      supabase.from("time_entries").select("id,work_date,clock_in,clock_out,break_minutes,status,notes").order("work_date", { ascending: false }).limit(100),
-      supabase.from("holidays").select("holiday_date,name,credited_hours").eq("active",true),
-      supabase.from("imported_work_hours").select("id,user_id,worker_label,week_start,worked_minutes,source_value").order("week_start",{ascending:false}),
-    ]).then(([r,h,imported]) => {
-        if (r.error||h.error||imported.error) setError(r.error?.message||h.error?.message||imported.error?.message||"No se pudo calcular la semana.");
-        else {setRows((r.data || []) as Entry[]);setHolidays((h.data||[]) as Holiday[]);setImportedHours((imported.data||[]) as ImportedWorkHour[]);}
+      supabase.from("time_entries").select("id,work_date,clock_in,clock_out,break_minutes,status,notes").eq("user_id",userId).order("work_date", { ascending: false }).limit(100),
+      supabase.from("time_entries").select("id,work_date,clock_in,clock_out,break_minutes,status,notes").eq("user_id",userId).gte("work_date",workerPayPeriod.start).lte("work_date",workerPayPeriod.end),
+      supabase.from("holidays").select("holiday_date,name,credited_hours").eq("active",true).gte("holiday_date",workerPayPeriod.start).lte("holiday_date",workerPayPeriod.end),
+      supabase.from("imported_work_hours").select("id,user_id,worker_label,week_start,worked_minutes,source_value").eq("user_id",userId).order("week_start",{ascending:false}),
+    ]).then(([r,pay,h,imported]) => {
+      if (cancelled) return;
+      setError(pay.error?.message || h.error?.message || "");
+      setHistoryError(r.error?.message || imported.error?.message || "");
+      setRows((r.data || []) as Entry[]);
+      setPayRows((pay.data || []) as Entry[]);
+      setHolidays((h.data || []) as Holiday[]);
+      setImportedHours((imported.data || []) as ImportedWorkHour[]);
         setLoading(false);
       });
-  }, []);
+    return () => { cancelled = true; };
+  }, [userId, workerPayPeriod]);
 
-  const minutes = useMemo(
-    () =>
-      rows.reduce(
-        (sum, r) =>
-          r.clock_in && r.clock_out
-            ? sum +
-              Math.max(
-                0,
-                (new Date(r.clock_out).getTime() -
-                  new Date(r.clock_in).getTime()) /
-                  60000 -
-                  r.break_minutes,
-              )
-            : sum,
-        0,
-      ),
-    [rows],
+  const weekly = useMemo(
+    () => summarizeWorkerPay(payRows, holidays, role, workerPayWeeks.filter(week => selectedWeeks.includes(week.start)), today),
+    [payRows, holidays, role, selectedWeeks, today, workerPayWeeks],
   );
-  const weekly=useMemo(()=>{
-    const today=new Date(),monday=new Date(today);monday.setHours(0,0,0,0);monday.setDate(today.getDate()-((today.getDay()+6)%7));
-    const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);
-    const start=monday.toISOString().slice(0,10),end=sunday.toISOString().slice(0,10),rate=hourlyRateForRole(role);
-    const current=rows.filter(row=>row.work_date>=start&&row.work_date<=end&&row.clock_in&&row.clock_out);
-    let ordinaryMinutes=0,extraMinutes=0,lunchDays=0;
-    current.forEach(row=>{const worked=Math.max(0,(new Date(row.clock_out!).getTime()-new Date(row.clock_in!).getTime())/60000-row.break_minutes);ordinaryMinutes+=Math.min(480,worked);extraMinutes+=Math.max(0,worked-480);if(worked>600)lunchDays++});
-    const workedDates=new Set(current.map(row=>row.work_date));
-    const credited=holidays.filter(day=>day.holiday_date>=start&&day.holiday_date<=end&&!workedDates.has(day.holiday_date));
-    const holidayMinutes=credited.reduce((sum,day)=>sum+Number(day.credited_hours)*60,0);
-    const ordinaryPay=((ordinaryMinutes+holidayMinutes)/60)*rate,extraPay=(extraMinutes/60)*rate,lunchPay=lunchDays*20;
-    return {start,end,rate,ordinaryMinutes,extraMinutes,holidayMinutes,credited,ordinaryPay,extraPay,lunchDays,lunchPay,totalPay:ordinaryPay+extraPay+lunchPay};
-  },[rows,holidays,role]);
-  const currentMonthSummary=useMemo(()=>{
-    const month=currentMonth(),rate=hourlyRateForRole(role,month);
-    const entries=rows.filter(row=>row.work_date.startsWith(month));
-    const closedEntries=entries.filter(row=>row.clock_in&&row.clock_out);
-    const workedMinutes=closedEntries.reduce((sum,row)=>sum+Math.max(0,(new Date(row.clock_out!).getTime()-new Date(row.clock_in!).getTime())/60000-Number(row.break_minutes||0)),0);
-    const workedDates=new Set(closedEntries.map(row=>row.work_date));
-    const credited=holidays.filter(day=>day.holiday_date.startsWith(month)&&!workedDates.has(day.holiday_date));
-    const holidayMinutes=credited.reduce((sum,day)=>sum+Number(day.credited_hours)*60,0);
-    const lunchDays=closedEntries.filter(row=>(new Date(row.clock_out!).getTime()-new Date(row.clock_in!).getTime())/60000-Number(row.break_minutes||0)>600).length;
-    const basePay=(workedMinutes+holidayMinutes)/60*rate,lunchPay=lunchDays*20;
-    return {month,rate,workedMinutes,holidayMinutes,lunchDays,lunchPay,basePay,totalPay:basePay+lunchPay,closedDays:closedEntries.length,pendingDays:entries.length-closedEntries.length};
-  },[rows,holidays,role]);
-  const simulatedImportedHours=useMemo(()=>{
-    const month=`${new Date().getFullYear()}-09`,existing=new Set(importedHours.map(row=>row.week_start));
-    const simulated=monthWeekStarts(month).filter(weekStart=>!existing.has(weekStart)).map(weekStart=>({id:`simulated:${weekStart}`,user_id:null,worker_label:"Semana simulada",week_start:weekStart,worked_minutes:0,source_value:"Semana de septiembre simulada: aún sin registro"}));
-    return [...importedHours,...simulated];
-  },[importedHours]);
-  useEffect(()=>{
-    if(simulatedImportedHours.length&&!selectedWeeks.length)setSelectedWeeks(simulatedImportedHours.slice(0,5).map(row=>row.id));
-  },[simulatedImportedHours,selectedWeeks.length]);  const importedTotal=useMemo(()=>simulatedImportedHours.reduce((sum,row)=>sum+row.worked_minutes,0),[simulatedImportedHours]);
-  const importedMonths=useMemo(()=>{
-    const months=new Map<string,{minutes:number;weeks:number}>();
-    simulatedImportedHours.forEach(row=>{const key=row.week_start.slice(0,7),current=months.get(key)||{minutes:0,weeks:0};current.minutes+=row.worked_minutes;current.weeks+=1;months.set(key,current)});
-    return [...months.entries()].sort(([a],[b])=>b.localeCompare(a));
-  },[importedHours]);
-  const selectedMinutes=useMemo(()=>importedHours.filter(row=>selectedWeeks.includes(row.id)).reduce((sum,row)=>sum+row.worked_minutes,0),[importedHours,selectedWeeks]);
-  const selectedLunchCount=useMemo(()=>selectedWeeks.reduce((sum,id)=>sum+(selectedLunches[id]||0),0),[selectedWeeks,selectedLunches]);
-  const selectedBasePay=selectedMinutes/60*weekly.rate,selectedLunchPay=selectedLunchCount*20,selectedTotalPay=selectedBasePay+selectedLunchPay;
-  const toggleWeek=(id:string)=>setSelectedWeeks(current=>current.includes(id)?current.filter(value=>value!==id):current.length<4?[...current,id]:current);
+  const toggleWeek = (start: string) => setSelectedWeeks(current =>
+    current.includes(start) ? current.filter(value => value !== start) : [...current, start],
+  );
+  const selectedRanges = workerPayWeeks.filter(week => selectedWeeks.includes(week.start));
+  const dailyPay = [...new Set([
+    ...payRows.map(row => row.work_date),
+    ...holidays.map(row => row.holiday_date),
+  ])].sort().flatMap(date => {
+    if (date > today || !selectedRanges.some(week => date >= week.start && date <= week.end)) return [];
+    const result = summarizeWorkerPay(payRows, holidays, role, [{ start: date, end: date }], today);
+    return result.days || result.pendingDays || result.holidayMinutes ? [{ date, ...result }] : [];
+  });
   return (
     <main className="content">
       <section className="welcome">
@@ -375,69 +331,58 @@ export function HoursManagement({role}:{role:"Chofer"|"Auxiliar"}) {
           {error}
         </div>
       )}
-      <section className="panel october-pay-panel" aria-labelledby="current-month-pay-title">
-        <div className="october-pay-heading">
-          <div>
-            <span>ACUMULADO DE {new Date(`${currentMonthSummary.month}-02T12:00:00`).toLocaleDateString("es-PE",{month:"long",year:"numeric"}).toUpperCase()}</span>
-            <h3 id="current-month-pay-title">Horas generadas y pago estimado</h3>
-            <p>Calculado con las jornadas cerradas de tu cuenta como {role.toLocaleLowerCase("es-PE")}.</p>
-          </div>
-          <div className="october-pay-total">
-            <span>Total estimado</span>
-            <strong>S/ {currentMonthSummary.totalPay.toFixed(2)}</strong>
-            <small>S/ {formatHourlyRate(currentMonthSummary.rate)} por hora</small>
-          </div>
+      <section className="panel billing-period-filter"><label>Período de pago<select value={periodStart} onChange={event => {
+        const period = getWorkerPayPeriod(event.target.value);
+        setLoading(true);
+        setPeriodStart(period.start);
+        setSelectedWeeks(period.weeks.map(week => week.start));
+      }}>{workerPayPeriods(today).map(period => <option value={period.start} key={period.start}>{period.label}</option>)}</select></label></section>
+      {!loading && !error && <section className="panel weekly-pay-detail">
+        <div className="panel-title">
+          <div><span>ESTIMACIÓN SEMANAL</span><h3>{workerPayPeriod.label}</h3></div>
+          <b className="status blue-status">Referencial</b>
         </div>
-        <div className="october-pay-breakdown">
-          <div><span>Horas acumuladas</span><strong>{Math.floor(currentMonthSummary.workedMinutes/60)}h {Math.round(currentMonthSummary.workedMinutes%60)}m</strong><small>{currentMonthSummary.closedDays} jornada{currentMonthSummary.closedDays===1?"":"s"} cerrada{currentMonthSummary.closedDays===1?"":"s"}</small></div>
-          <div><span>Pago por horas</span><strong>S/ {currentMonthSummary.basePay.toFixed(2)}</strong><small>{currentMonthSummary.holidayMinutes>0?`Incluye ${Math.floor(currentMonthSummary.holidayMinutes/60)}h ${Math.round(currentMonthSummary.holidayMinutes%60)}m de feriados`:"Sin feriados adicionales"}</small></div>
-          <div><span>Almuerzos reconocidos</span><strong>{currentMonthSummary.lunchDays} · S/ {currentMonthSummary.lunchPay.toFixed(2)}</strong><small>Jornadas mayores de 10 horas</small></div>
-          <div><span>Marcaciones pendientes</span><strong>{currentMonthSummary.pendingDays}</strong><small>{currentMonthSummary.pendingDays===1?"Jornada sin salida":"Jornadas sin salida"}</small></div>
+        <p className="report-description">Marca las semanas que quieras sumar. Se incluyen las jornadas cerradas hasta hoy.</p>
+        <div className="week-options">
+          {workerPayWeeks.map(week => {
+            const selected = selectedWeeks.includes(week.start);
+            const summary = summarizeWorkerPay(payRows, holidays, role, [week], today);
+            return <label className={selected ? "selected" : ""} key={week.start}>
+              <input type="checkbox" checked={selected} onChange={() => toggleWeek(week.start)} />
+              <span>{payDateLabel(week.start)} al {payDateLabel(week.end)}</span>
+              <strong>{Math.floor(summary.recognizedMinutes / 60)}h {summary.recognizedMinutes % 60}m · S/ {summary.totalPay.toFixed(2)}</strong>
+            </label>;
+          })}
         </div>
-        <p className="october-pay-note">Monto informativo: horas marcadas + feriados reconocidos + almuerzos. Sujeto a revisión de administración.</p>
-      </section>
-      <section className="metrics-grid compact">
-        <article className="metric purple">
-          <span>Histórico desde marzo</span>
-          <strong>{Math.floor(importedTotal/60)}h {importedTotal%60}m</strong>
-          <small>{simulatedImportedHours.length} semanas · incluye septiembre simulado</small>
-        </article>
-        <article className="metric blue">
-          <span>Horas registradas</span>
-          <strong>
-            {Math.floor(minutes / 60)}h {Math.round(minutes % 60)}m
-          </strong>
-        </article>
-        <article className="metric green">
-          <span>Jornadas cerradas</span>
-          <strong>
-            {
-              rows.filter(
-                (r) => r.status === "Cerrada" || r.status === "Aprobada",
-              ).length
-            }
-          </strong>
-        </article>
-        <article className="metric amber">
-          <span>Horas extra esta semana</span>
-          <strong>{(weekly.extraMinutes/60).toFixed(1)} h</strong>
-          <small>Estimado: S/ {weekly.extraPay.toFixed(2)}</small>
-        </article>
-        <article className="metric purple">
-          <span>Generado esta semana</span>
-          <strong>S/ {weekly.totalPay.toFixed(2)}</strong>
-          <small>Tarifa referencial: S/ {formatHourlyRate(weekly.rate)} por hora</small>
-        </article>
-      </section>
+        <div className="report-summary" aria-live="polite">
+          <div><span>Horas reconocidas</span><strong>{Math.floor(weekly.recognizedMinutes / 60)}h {weekly.recognizedMinutes % 60}m</strong></div>
+          <div><span>Pago por horas</span><strong>S/ {weekly.basePay.toFixed(2)}</strong><small>S/ {formatHourlyRate(weekly.rate)} por hora</small></div>
+          <div><span>Almuerzos reconocidos</span><strong>{weekly.lunches} · S/ {weekly.lunchPay.toFixed(2)}</strong></div>
+          <div><span>Total estimado · {selectedWeeks.length} de {workerPayWeeks.length} semanas</span><strong>S/ {weekly.totalPay.toFixed(2)}</strong></div>
+          <div><span>Horas extra</span><strong>{Math.floor(weekly.extraMinutes / 60)}h {weekly.extraMinutes % 60}m</strong></div>
+          <div><span>Horas de feriados</span><strong>{Math.floor(weekly.holidayMinutes / 60)}h {weekly.holidayMinutes % 60}m</strong></div>
+        </div>
+        <p className="report-description">Se descuentan los descansos registrados. Las horas después de las primeras 8 mantienen la tarifa del rol. Las jornadas cerradas de más de 10 horas netas suman S/ 20 de almuerzo.</p>
+        {dailyPay.length > 0 && <details>
+          <summary>Ver pago estimado por día</summary>
+          <div className="table-scroll"><table className="data-table">
+            <thead><tr><th>Fecha</th><th>Horas reconocidas</th><th>Almuerzo</th><th>Estimado</th></tr></thead>
+            <tbody>{dailyPay.map(row => <tr key={row.date}>
+              <td>{payDateLabel(row.date)}{row.holidayMinutes > 0 && <small> · Feriado</small>}</td>
+              <td>{Math.floor(row.recognizedMinutes / 60)}h {row.recognizedMinutes % 60}m</td>
+              <td>S/ {row.lunchPay.toFixed(2)}</td>
+              <td>{row.pendingDays > 0 && !row.totalPay ? "Salida pendiente" : `S/ ${row.totalPay.toFixed(2)}`}</td>
+            </tr>)}</tbody>
+          </table></div>
+        </details>}
+      </section>}
+      {historyError && <div className="module-error"><WarningCircle size={20} />{historyError}</div>}
       <section className="panel data-panel">
         <div className="panel-title"><div><span>HISTÓRICO IMPORTADO</span><h3>Horas semanales desde marzo</h3></div><b className="status green-status">Google Sheets</b></div>
-        {simulatedImportedHours.length===0?<div className="empty-state">Aún no hay horas históricas sincronizadas.</div>:<><div className="report-summary">{importedMonths.map(([month,value])=><div key={month}><span>{new Date(`${month}-02T12:00:00`).toLocaleDateString("es-PE",{month:"long",year:"numeric"})}</span><strong>{Math.floor(value.minutes/60)}h {value.minutes%60}m</strong><small>{value.weeks} semanas</small></div>)}</div><details className="week-selector"><summary><span>Calcular horas, sueldo y almuerzos</span><strong>{selectedWeeks.length}/4 semanas · S/ {selectedTotalPay.toFixed(2)}</strong></summary><div className="week-options"><div className="week-selection-result pay-result"><div><span>Horas seleccionadas</span><strong>{Math.floor(selectedMinutes/60)}h {selectedMinutes%60}m</strong></div><div><span>Pago base · S/ {formatHourlyRate(weekly.rate)}/h</span><strong>S/ {selectedBasePay.toFixed(2)}</strong></div><div><span>{selectedLunchCount} almuerzos · S/ 20</span><strong>S/ {selectedLunchPay.toFixed(2)}</strong></div><div><span>Total calculado</span><strong>S/ {selectedTotalPay.toFixed(2)}</strong></div><button type="button" onClick={()=>{setSelectedWeeks([]);setSelectedLunches({})}}>Limpiar</button></div>{simulatedImportedHours.map(row=>{const selected=selectedWeeks.includes(row.id);return <label className={selected?"selected":""} key={row.id}><input type="checkbox" checked={selected} disabled={!selected&&selectedWeeks.length>=4} onChange={()=>toggleWeek(row.id)}/><span>Semana del {new Date(`${row.week_start}T12:00:00`).toLocaleDateString("es-PE",{day:"2-digit",month:"short",year:"numeric"})}</span><strong>{Math.floor(row.worked_minutes/60)}h {row.worked_minutes%60}m</strong>{selected&&<span className="lunch-count">Almuerzos <input type="number" min="0" max="6" value={selectedLunches[row.id]||0} onClick={event=>event.stopPropagation()} onChange={event=>setSelectedLunches(current=>({...current,[row.id]:Math.min(6,Math.max(0,Number(event.target.value)||0))}))}/></span>}</label>})}</div></details><div className="table-scroll"><table className="data-table"><thead><tr><th>Semana</th><th>Horas</th><th>Fuente</th></tr></thead><tbody>{simulatedImportedHours.map(row=><tr key={row.id}><td>{row.week_start}</td><td><strong>{Math.floor(row.worked_minutes/60)}h {row.worked_minutes%60}m</strong></td><td>{row.source_value||"Google Sheets"}</td></tr>)}</tbody></table></div></>}
-      </section>
-      <section className="panel weekly-pay-detail">
-        <div className="panel-title"><div><span>ESTIMACIÓN SEMANAL</span><h3>{weekly.start} al {weekly.end}</h3></div><b className="status blue-status">Referencial</b></div>
-        <div className="report-summary"><div><span>Horas ordinarias</span><strong>{(weekly.ordinaryMinutes/60).toFixed(1)} h</strong></div><div><span>Feriados reconocidos</span><strong>{(weekly.holidayMinutes/60).toFixed(1)} h</strong></div><div><span>Almuerzos reconocidos</span><strong>{weekly.lunchDays} · S/ {weekly.lunchPay.toFixed(2)}</strong></div></div>
-        {weekly.credited.length>0&&<p className="report-description">Feriado considerado: {weekly.credited.map(day=>`${day.name} (${Number(day.credited_hours)} h)`).join(", ")}.</p>}
-        <p className="report-description">Después de 8 horas, las horas extra conservan la tarifa normal del rol. Si una jornada supera las 10 horas, se reconocen S/ 20 de almuerzo por ese día. El resultado es informativo y queda sujeto a aprobación administrativa.</p>
+        {!loading && !historyError && (importedHours.length ? <div className="table-scroll"><table className="data-table">
+          <thead><tr><th>Semana</th><th>Horas</th><th>Fuente</th></tr></thead>
+          <tbody>{importedHours.map(row => <tr key={row.id}><td>{row.week_start}</td><td><strong>{Math.floor(row.worked_minutes / 60)}h {row.worked_minutes % 60}m</strong></td><td>{row.source_value || "Google Sheets"}</td></tr>)}</tbody>
+        </table></div> : <div className="empty-state">Aún no hay horas históricas sincronizadas.</div>)}
       </section>
       <section className="panel data-panel">
         {loading ? (
@@ -523,40 +468,57 @@ function LegacyAdminWorkHoursReport(){
   return <section className="panel admin-hours-report"><div className="panel-title"><div><span>REPORTE DE HORAS Y SUELDO</span><h3>Cálculo semanal del personal</h3></div><b className="status blue-status">Hasta 4 semanas</b></div>{error&&<div className="module-error"><WarningCircle size={20}/>{error}</div>}<div className="admin-hours-controls"><label>Trabajador<select value={worker} onChange={event=>setWorker(event.target.value)}>{workers.map(id=><option value={id} key={id}>{people[id]||hours.find(row=>row.user_id===id)?.worker_label||"Trabajador"}</option>)}</select></label><label>Cargo<select value={role} onChange={event=>setRole(event.target.value as "Chofer"|"Auxiliar")}><option>Chofer</option><option>Auxiliar</option></select></label></div><div className="report-summary"><div><span>Horas seleccionadas</span><strong>{Math.floor(minutes/60)}h {minutes%60}m</strong></div><div><span>Pago base · S/ {formatHourlyRate(rate)}/h</span><strong>S/ {basePay.toFixed(2)}</strong></div><div><span>{lunchCount} almuerzos</span><strong>S/ {lunchPay.toFixed(2)}</strong></div><div><span>Total calculado</span><strong>S/ {totalPay.toFixed(2)}</strong></div></div><div className="week-options admin-week-options">{workerHours.map(row=>{const checked=selected.includes(row.id);return <label className={checked?"selected":""} key={row.id}><input type="checkbox" checked={checked} disabled={!checked&&selected.length>=4} onChange={()=>toggle(row.id)}/><span>Semana del {new Date(`${row.week_start}T12:00:00`).toLocaleDateString("es-PE",{day:"2-digit",month:"short",year:"numeric"})}</span><strong>{Math.floor(row.worked_minutes/60)}h {row.worked_minutes%60}m</strong>{checked&&<span className="lunch-count">Almuerzos <input type="number" min="0" max="6" value={lunches[row.id]||0} onClick={event=>event.stopPropagation()} onChange={event=>setLunches(current=>({...current,[row.id]:Math.min(6,Math.max(0,Number(event.target.value)||0))}))}/></span>}</label>})}</div></section>
 }
 
-export function AdminWorkHoursReport(){
-  const {year}=useReportingYear(),range=yearRange(year);
-  const reportingMonth=new Date().getFullYear()===year?currentMonth():`${year}-11`;
-  const reportingMonthLabel=new Date(`${reportingMonth}-02T12:00:00`).toLocaleDateString("es-PE",{month:"long",year:"numeric"});
-  const [hours,setHours]=useState<ImportedWorkHour[]>([]),[entries,setEntries]=useState<AdminAttendance[]>([]),[people,setPeople]=useState<Array<{id:string;name:string;role?:string}>>([]),[staff,setStaff]=useState<AdminStaff[]>([]),[holidays,setHolidays]=useState<Holiday[]>([]),[worker,setWorker]=useState(""),[role,setRole]=useState<"Chofer"|"Auxiliar">("Chofer"),[selected,setSelected]=useState<string[]>([]),[lunches,setLunches]=useState<Record<string,number>>({}),[error,setError]=useState(""),[month,setMonth]=useState(reportingMonth);
-  const load=useCallback(async()=>{if(!supabase)return;const [h,u,t,d]=await Promise.all([
-    supabase.from("imported_work_hours").select("id,user_id,worker_label,week_start,worked_minutes,source_value").gte("week_start",range.start).lte("week_start",range.end).order("week_start",{ascending:false}),
-    supabase.rpc("admin_list_users"),
-    supabase.from("time_entries").select("user_id,work_date,clock_in,clock_out,break_minutes,status").gte("work_date",range.start).lte("work_date",range.end).order("work_date",{ascending:false}).limit(2000),
-    supabase.from("holidays").select("holiday_date,name,credited_hours").eq("active",true),
-  ]);if(h.error||u.error||t.error||d.error){setError(h.error?.message||u.error?.message||t.error?.message||d.error?.message||"No se pudo cargar la comparación de horas.");return}
-    const users=(u.data||[]) as AdminStaff[],activeStaff=users.filter(item=>item.active&&(item.role==="Chofer"||item.role==="Auxiliar")),profiles=activeStaff.map(item=>({id:item.id,name:item.full_name||item.email||"Trabajador",role:item.role})),imported=(h.data||[]) as ImportedWorkHour[],labels=[...new Set(imported.map(item=>item.worker_label).filter(Boolean))].map(label=>({id:`label:${label}`,name:label})),normalized=imported.map(item=>item.user_id?item:{...item,user_id:`label:${item.worker_label}`}) as ImportedWorkHour[];
-    setStaff(activeStaff);setPeople([...profiles,...labels]);setHours(normalized);setEntries((t.data||[]) as AdminAttendance[]);setHolidays((d.data||[]) as Holiday[]);setWorker(current=>current||profiles[0]?.id||labels[0]?.id||"");
-  },[range.start,range.end]);
-  useEffect(()=>{void load();if(!supabase)return;const client=supabase,channel=client.channel("admin-work-hours-live").on("postgres_changes",{event:"*",schema:"public",table:"imported_work_hours"},()=>void load()).on("postgres_changes",{event:"*",schema:"public",table:"time_entries"},()=>void load()).subscribe();return()=>{void client.removeChannel(channel)}},[load]);
-  const allWorkerHours=hours.filter(row=>row.user_id===worker&&row.worked_minutes>0),workerEntryMonths=entries.filter(row=>row.user_id===worker).map(row=>row.work_date.slice(0,7)),availableMonths=[...new Set([reportingMonth,`${year}-11`,`${year}-10`,`${year}-09`,...workerEntryMonths,...allWorkerHours.map(row=>row.week_start.slice(0,7))])].sort((a,b)=>b.localeCompare(a)),effectiveMonth=availableMonths.includes(month)?month:availableMonths[0],rate=hourlyRateForRole(role,effectiveMonth);
-  useEffect(()=>{setSelected([]);setLunches({})},[worker,effectiveMonth]);
-  useEffect(()=>{const assignedRole=people.find(person=>person.id===worker)?.role;if(assignedRole==="Chofer"||assignedRole==="Auxiliar")setRole(assignedRole)},[people,worker]);
-  const weeks=useMemo(()=>monthWeekStarts(effectiveMonth),[effectiveMonth]);
-  const selectableWeeks=useMemo(()=>{const first=`${effectiveMonth}-01`,monthDate=new Date(`${first}T12:00:00`),last=new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0,12).toISOString().slice(0,10);return weeks.map(weekStart=>{const weekEnd=new Date(`${weekStart}T12:00:00`);weekEnd.setDate(weekEnd.getDate()+6);const end=weekEnd.toISOString().slice(0,10),weekEntries=entries.filter(row=>row.user_id===worker&&row.work_date.startsWith(effectiveMonth)&&row.work_date>=weekStart&&row.work_date<=end),closed=weekEntries.filter(row=>row.clock_in&&row.clock_out),workedDates=new Set(closed.map(row=>row.work_date)),workedMinutes=closed.reduce((sum,row)=>sum+attendanceMinutes(row),0),holidayMinutes=holidays.filter(day=>day.holiday_date.startsWith(effectiveMonth)&&day.holiday_date>=weekStart&&day.holiday_date<=end&&!workedDates.has(day.holiday_date)).reduce((sum,day)=>sum+Number(day.credited_hours)*60,0),lunchDays=closed.filter(row=>attendanceMinutes(row)>600).length;return {id:`app:${worker}:${weekStart}`,week_start:weekStart,period_start:weekStart<first?first:weekStart,period_end:end>last?last:end,worked_minutes:workedMinutes,holiday_minutes:holidayMinutes,lunch_days:lunchDays}})},[weeks,entries,holidays,worker,effectiveMonth]);
-  const selectedMinutes=selectableWeeks.filter(row=>selected.includes(row.id)).reduce((sum,row)=>sum+row.worked_minutes+row.holiday_minutes,0),lunchCount=selected.reduce((sum,id)=>{const week=selectableWeeks.find(row=>row.id===id);return sum+(lunches[id]??week?.lunch_days??0)},0),total=selectedMinutes/60*rate+lunchCount*20;
-  const comparisonRows=useMemo(()=>people.flatMap(person=>weeks.map(weekStart=>{const appMinutes=entries.filter(row=>row.user_id===person.id&&mondayForDate(row.work_date)===weekStart).reduce((sum,row)=>sum+attendanceMinutes(row),0),sheetMinutes=hours.filter(row=>{const weekEnd=new Date(`${weekStart}T12:00:00`);weekEnd.setDate(weekEnd.getDate()+6);return row.user_id===person.id&&row.week_start>=weekStart&&row.week_start<=weekEnd.toISOString().slice(0,10)}).reduce((sum,row)=>sum+row.worked_minutes,0);return {id:`${person.id}-${weekStart}`,personId:person.id,name:person.name,weekStart,appMinutes,sheetMinutes}})),[people,weeks,entries,hours]);
-  const workerComparison=comparisonRows.filter(row=>row.personId===worker),appComparisonMinutes=workerComparison.reduce((sum,row)=>sum+row.appMinutes,0),sheetComparisonMinutes=workerComparison.reduce((sum,row)=>sum+row.sheetMinutes,0),differenceMinutes=appComparisonMinutes-sheetComparisonMinutes,comparisonRate=hourlyRateForRole(role,effectiveMonth);
-  const reportingMonthCutoff=(()=>{const now=new Date(),lastDay=new Date(year,Number(reportingMonth.slice(5)),0).getDate();return reportingMonth===currentMonth()?`${reportingMonth}-${String(now.getDate()).padStart(2,"0")}`:`${reportingMonth}-${String(lastDay).padStart(2,"0")}`})();
-  const reportingMonthRows=useMemo(()=>staff.map(person=>{const personEntries=entries.filter(row=>row.user_id===person.id&&row.work_date.startsWith(reportingMonth)),closed=personEntries.filter(row=>row.clock_in&&row.clock_out),workedMinutes=closed.reduce((sum,row)=>sum+attendanceMinutes(row),0),workedDates=new Set(closed.map(row=>row.work_date)),holidayMinutes=holidays.filter(day=>day.holiday_date.startsWith(reportingMonth)&&day.holiday_date<=reportingMonthCutoff&&!workedDates.has(day.holiday_date)).reduce((sum,day)=>sum+Number(day.credited_hours)*60,0),lunchDates=closed.map(row=>({date:row.work_date,minutes:attendanceMinutes(row)})).filter(day=>day.minutes>600).sort((a,b)=>a.date.localeCompare(b.date)),lunchDays=lunchDates.length,rate=hourlyRateForRole(person.role,reportingMonth),basePay=(workedMinutes+holidayMinutes)/60*rate,lunchPay=lunchDays*20;return {id:person.id,name:person.full_name||person.email||"Trabajador",role:person.role,workedMinutes,holidayMinutes,closedDays:closed.length,pendingDays:personEntries.length-closed.length,lunchDates,lunchDays,rate,basePay,lunchPay,totalPay:basePay+lunchPay}}),[staff,entries,holidays,reportingMonth,reportingMonthCutoff]);
-  const reportingMonthTotals=useMemo(()=>reportingMonthRows.reduce((total,row)=>({minutes:total.minutes+row.workedMinutes+row.holidayMinutes,pay:total.pay+row.totalPay,pending:total.pending+row.pendingDays,lunches:total.lunches+row.lunchDays}),{minutes:0,pay:0,pending:0,lunches:0}),[reportingMonthRows]);
-  const toggle=(id:string)=>setSelected(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id]);
-  const fmtHours=(value:number)=>`${Math.floor(value/60)}h ${Math.round(value%60)}m`;
-  return <>
-    <section className="panel admin-hours-report admin-october-consolidated"><div className="panel-title"><div><span>CONSOLIDADO DE {reportingMonthLabel.toUpperCase()}</span><h3>Horas y pago de choferes y auxiliares</h3></div><b className="status green-status">{reportingMonthRows.length} trabajadores</b></div>{error&&<div className="module-error"><WarningCircle size={20}/>{error}</div>}<div className="report-summary"><div><span>Horas reconocidas</span><strong>{fmtHours(reportingMonthTotals.minutes)}</strong></div><div><span>Almuerzos acumulados</span><strong>{reportingMonthTotals.lunches} · S/ {(reportingMonthTotals.lunches*20).toFixed(2)}</strong></div><div><span>Pago total estimado</span><strong>S/ {reportingMonthTotals.pay.toFixed(2)}</strong></div><div><span>Marcaciones pendientes</span><strong>{reportingMonthTotals.pending}</strong></div></div><div className="table-scroll"><table className="data-table october-consolidated-table"><thead><tr><th>Trabajador</th><th>Cargo</th><th>Jornadas</th><th>Horas marcadas</th><th>Feriados</th><th>Tarifa</th><th>Almuerzos</th><th>Pago estimado</th><th>Pendientes</th></tr></thead><tbody>{reportingMonthRows.map(row=><tr key={row.id}><td><strong>{row.name}</strong></td><td><b className="table-status">{row.role}</b></td><td>{row.closedDays}</td><td><strong>{fmtHours(row.workedMinutes)}</strong></td><td>{fmtHours(row.holidayMinutes)}</td><td>S/ {formatHourlyRate(row.rate)}/h</td><td>{row.lunchDays} · S/ {row.lunchPay.toFixed(2)}</td><td className="october-worker-pay"><strong>S/ {row.totalPay.toFixed(2)}</strong><small>Horas: S/ {row.basePay.toFixed(2)}</small></td><td className={row.pendingDays>0?"negative-value":""}>{row.pendingDays}</td></tr>)}{reportingMonthRows.length===0&&<tr><td colSpan={9}>No hay choferes o auxiliares activos para consolidar.</td></tr>}</tbody></table></div><div className="lunch-audit"><div className="lunch-audit-heading"><div><span>DÍAS CON MÁS DE 10 HORAS</span><strong>Detalle de almuerzos reconocidos</strong></div><b>{reportingMonthTotals.lunches} almuerzo{reportingMonthTotals.lunches===1?"":"s"}</b></div>{reportingMonthTotals.lunches===0?<p className="lunch-audit-empty">Todavía no hay jornadas mayores de 10 horas en {reportingMonthLabel}.</p>:<div className="lunch-worker-list">{reportingMonthRows.filter(row=>row.lunchDates.length>0).map(row=><article key={row.id}><div className="lunch-worker-name"><strong>{row.name}</strong><span>{row.lunchDays} · S/ {row.lunchPay.toFixed(2)}</span></div><div className="lunch-date-list">{row.lunchDates.map(day=><span key={day.date}><b>{new Date(`${day.date}T12:00:00`).toLocaleDateString("es-PE",{weekday:"short",day:"2-digit",month:"short"})}</b>{fmtHours(day.minutes)} · S/ 20</span>)}</div></article>)}</div>}</div><p className="report-description">Acumulado hasta el {new Date(`${reportingMonthCutoff}T12:00:00`).toLocaleDateString("es-PE",{day:"2-digit",month:"long",year:"numeric"})}. Incluye jornadas cerradas, feriados reconocidos y S/ 20 por jornadas mayores de 10 horas.</p></section>
-    <section className="panel admin-hours-report"><div className="panel-title"><div><span>CONTROL ADMINISTRATIVO · {new Date(`${effectiveMonth}-02T12:00:00`).toLocaleDateString("es-PE",{month:"long",year:"numeric"}).toUpperCase()}</span><h3>Marcaciones vs. horas registradas por fuera</h3></div><b className="status blue-status">{weeks.length} semanas</b></div><div className="admin-hours-controls"><label>Trabajador<select value={worker} onChange={event=>setWorker(event.target.value)}>{people.map(person=><option value={person.id} key={person.id}>{person.name}</option>)}</select></label><label>Mes<select value={effectiveMonth} onChange={event=>setMonth(event.target.value)}>{availableMonths.map(value=><option value={value} key={value}>{new Date(`${value}-02T12:00:00`).toLocaleDateString("es-PE",{month:"long",year:"numeric"})}</option>)}</select></label><label>Cargo<select value={role} onChange={event=>setRole(event.target.value as "Chofer"|"Auxiliar")}><option>Chofer</option><option>Auxiliar</option></select></label></div><div className="report-summary"><div><span>Horas marcadas en app</span><strong>{fmtHours(appComparisonMinutes)}</strong></div><div><span>Horas registradas fuera</span><strong>{fmtHours(sheetComparisonMinutes)}</strong></div><div><span>Diferencia app − fuera</span><strong className={differenceMinutes<0?"negative-value":"positive-value"}>{fmtHours(differenceMinutes)}</strong></div><div><span>Simulación mes completo</span><strong>S/ {(sheetComparisonMinutes/60*comparisonRate).toFixed(2)}</strong><small>Referencia: horas externas</small></div></div><div className="table-scroll"><table className="data-table"><thead><tr><th>Semana</th><th>App</th><th>Fuera / Sheet</th><th>Diferencia</th><th>Estado</th></tr></thead><tbody>{workerComparison.map(row=><tr key={row.id}><td>{new Date(`${row.weekStart}T12:00:00`).toLocaleDateString("es-PE",{day:"2-digit",month:"short"})} – {new Date(new Date(`${row.weekStart}T12:00:00`).getTime()+6*86400000).toLocaleDateString("es-PE",{day:"2-digit",month:"short"})}</td><td>{fmtHours(row.appMinutes)}</td><td>{fmtHours(row.sheetMinutes)}</td><td className={row.appMinutes<row.sheetMinutes?"negative-value":"positive-value"}>{fmtHours(row.appMinutes-row.sheetMinutes)}</td><td><b className="table-status">{row.appMinutes===row.sheetMinutes?"Cuadrado":row.appMinutes<row.sheetMinutes?"Faltan marcaciones":"Más en app"}</b></td></tr>)}{workerComparison.length===0&&<tr><td colSpan={5}>Sin semanas para este mes.</td></tr>}</tbody></table></div><p className="report-description">Las semanas se generan aunque todavía no exista una fila en Google Sheets. “Simulación mes completo” usa las horas registradas fuera como referencia de lo que se habría generado marcando todo el mes en la app.</p></section>
-    <section className="panel admin-hours-report"><div className="panel-title"><div><span>REPORTE DE HORAS Y SUELDO</span><h3>Selecciona las semanas a calcular</h3></div><b className="status blue-status">{selected.length} seleccionada{selected.length===1?"":"s"}</b></div><div className="admin-hours-controls"><label>Trabajador<select value={worker} onChange={event=>setWorker(event.target.value)}>{people.map(person=><option value={person.id} key={person.id}>{person.name}</option>)}</select></label><label>Mes<select value={effectiveMonth} onChange={event=>setMonth(event.target.value)}>{availableMonths.map(value=><option value={value} key={value}>{new Date(`${value}-02T12:00:00`).toLocaleDateString("es-PE",{month:"long",year:"numeric"})}</option>)}</select></label><label>Cargo<select value={role} onChange={event=>setRole(event.target.value as "Chofer"|"Auxiliar")}><option>Chofer</option><option>Auxiliar</option></select></label></div><div className="week-selection-actions"><button type="button" onClick={()=>setSelected(selectableWeeks.map(row=>row.id))}>Seleccionar todas</button><button type="button" onClick={()=>setSelected([])}>Limpiar</button></div><div className="report-summary"><div><span>Horas seleccionadas</span><strong>{fmtHours(selectedMinutes)}</strong></div><div><span>Pago base · S/ {formatHourlyRate(rate)}/h</span><strong>S/ {(selectedMinutes/60*rate).toFixed(2)}</strong></div><div><span>{lunchCount} almuerzos · S/ 20</span><strong>S/ {(lunchCount*20).toFixed(2)}</strong></div><div><span>Total a recibir</span><strong>S/ {total.toFixed(2)}</strong></div></div><div className="week-options admin-week-options">{selectableWeeks.map(row=>{const checked=selected.includes(row.id),recognizedMinutes=row.worked_minutes+row.holiday_minutes;return <label className={checked?"selected":""} key={row.id}><input type="checkbox" checked={checked} onChange={()=>toggle(row.id)}/><span>Del {new Date(`${row.period_start}T12:00:00`).toLocaleDateString("es-PE",{day:"2-digit",month:"short"})} al {new Date(`${row.period_end}T12:00:00`).toLocaleDateString("es-PE",{day:"2-digit",month:"short",year:"numeric"})}<small className="week-source">Marcaciones{row.holiday_minutes>0?` · +${fmtHours(row.holiday_minutes)} feriado`:""}</small></span><strong>{fmtHours(recognizedMinutes)}</strong>{checked&&<span className="lunch-count">Almuerzos <input type="number" min="0" max="7" value={lunches[row.id]??row.lunch_days} onClick={event=>event.stopPropagation()} onChange={event=>setLunches(current=>({...current,[row.id]:Math.min(7,Math.max(0,Number(event.target.value)||0))}))}/></span>}</label>})}</div></section>
-  </>;
+export function AdminWorkHoursReport() {
+  const today = limaDate();
+  const [periodStart, setPeriodStart] = useState(() => getWorkerPayPeriod(today).start);
+  const period = useMemo(() => getWorkerPayPeriod(periodStart), [periodStart]);
+  const [staff, setStaff] = useState<AdminStaff[]>([]);
+  const [rows, setRows] = useState<AdminAttendance[]>([]);
+  const [holidays, setHolidays] = useState<Holiday[]>([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (!supabase) return;
+    let cancelled = false;
+    const client = supabase;
+    const load = async () => {
+      const [users, attendance, credits] = await Promise.all([
+        client.rpc("admin_list_users"),
+        client.from("time_entries").select("user_id,work_date,clock_in,clock_out,break_minutes,status").gte("work_date", period.start).lte("work_date", period.end),
+        client.from("holidays").select("holiday_date,name,credited_hours").eq("active", true).gte("holiday_date", period.start).lte("holiday_date", period.end),
+      ]);
+      if (cancelled) return;
+      setError((users.error || attendance.error || credits.error)?.message || "");
+      setStaff((users.data || []) as AdminStaff[]);
+      setRows((attendance.data || []) as AdminAttendance[]);
+      setHolidays((credits.data || []) as Holiday[]);
+      setLoading(false);
+    };
+    void load();
+    const channel = client.channel("admin-pay-period").on("postgres_changes", { event: "*", schema: "public", table: "time_entries" }, () => void load()).on("postgres_changes", { event: "*", schema: "public", table: "holidays" }, () => void load()).subscribe();
+    return () => { cancelled = true; void client.removeChannel(channel); };
+  }, [period]);
+  const payroll = staff.flatMap(person => {
+    if (person.role !== "Chofer" && person.role !== "Auxiliar") return [];
+    const entries = rows.filter(row => row.user_id === person.id);
+    if (!person.active && !entries.length) return [];
+    return [{ person, ...summarizeWorkerPay(entries, holidays, person.role, period.weeks, today) }];
+  });
+  const total = payroll.reduce((sum, row) => sum + Math.round(row.totalPay * 100), 0) / 100;
+  return <section className="panel admin-hours-report">
+    <div className="panel-title"><div><h3>Pago por semanas</h3><p>{period.weeks.length} semanas · {period.label}</p></div></div>
+    <div className="admin-hours-controls"><label>Período de pago<select value={periodStart} onChange={event => { setLoading(true); setPeriodStart(event.target.value); }}>
+      {workerPayPeriods(today).map(item => <option key={item.start} value={item.start}>{item.label}</option>)}
+    </select></label></div>
+    {loading ? <p>Cargando marcaciones…</p> : error ? <p className="module-error">{error}</p> : <>
+      <div className="report-summary"><div><span>Pago total estimado</span><strong>S/ {total.toFixed(2)}</strong></div></div>
+      <div className="table-scroll"><table className="data-table"><thead><tr><th>Trabajador</th><th>Cargo</th><th>Horas reconocidas</th><th>Almuerzos</th><th>Salidas pendientes</th><th>Pago estimado</th></tr></thead><tbody>
+        {payroll.map(row => <tr key={row.person.id}><td>{row.person.full_name || row.person.email}</td><td>{row.person.role}</td><td>{Math.floor(row.recognizedMinutes / 60)}h {row.recognizedMinutes % 60}m</td><td>{row.lunches} · S/ {row.lunchPay.toFixed(2)}</td><td>{row.pendingDays}</td><td><strong>S/ {row.totalPay.toFixed(2)}</strong></td></tr>)}
+      </tbody></table></div>
+    </>}
+  </section>;
 }
+
 export function TeamDirectory() {
   const [rows, setRows] = useState<Profile[]>([]),
     [loading, setLoading] = useState(true),

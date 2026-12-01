@@ -994,7 +994,7 @@ function Dashboard({ session }: { session: Session }) {
     ) : view === "Incidencias" ? (
       <FindingsManagement canManage={operationsManager} />
     ) : !operationsManager && view === "Mis horas" ? (
-      <><WorkerWeeklyServiceSummary/><WorkerDailyClientMetrics/><HoursManagement role={role as "Chofer" | "Auxiliar"} /></>
+      <><WorkerWeeklyServiceSummary/><WorkerDailyClientMetrics/><HoursManagement role={role as "Chofer" | "Auxiliar"} userId={session.user.id} /></>
     ) : !operationsManager && view === "Gastos" ? (
       <OperativePortal
         role={role as "Chofer" | "Auxiliar"}
@@ -1010,7 +1010,7 @@ function Dashboard({ session }: { session: Session }) {
     ) : owner && view === "Flota" ? (
       <FleetManagement />
     ) : owner ? (
-    <><LiveOwnerDashboard /><FuelReport /></>
+    <><LiveOwnerDashboard onNavigate={navigateView} /><FuelReport /></>
     ) : (
       <OperativePortal role={role as "Chofer" | "Auxiliar"} session={session} />
     );
