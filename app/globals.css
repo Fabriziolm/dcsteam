@@ -140,3 +140,17 @@
 .individual-pay div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:10px 0}
 .individual-pay strong{font-size:1.25rem}
 .individual-pay small{display:block;margin-top:4px}
+
+dialog.invoice-pending-dialog {
+  width: min(880px, calc(100% - 24px));
+  max-height: 88dvh;
+  margin: auto;
+  border: 0;
+  border-radius: 18px;
+  color: var(--ink);
+}
+.invoice-pending-dialog::backdrop { background: #10253f99; }
+.invoice-pending-close { display: block; margin-left: auto; }
+.invoice-pending-dialog .table-scroll { margin-top: 14px; }
+.invoice-pending-dialog td:nth-child(n+4) { white-space: nowrap; }
+.billing-summary-actions { display: flex; flex-wrap: wrap; gap: 8px; }

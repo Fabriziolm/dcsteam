@@ -11,9 +11,9 @@ import {
   SpinnerGap,
   WarningCircle,
 } from "@phosphor-icons/react";
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { currentCashBalance, hasPaidAmountDifference, readFinancialRows, summarizeCash, summarizeInvoices } from "../lib/financial-summary";
+import { currentCashBalance, hasPaidAmountDifference, invoicePendingBalance, readFinancialRows, summarizeCash, summarizeInvoices } from "../lib/financial-summary";
 import { limaDate, payDateLabel } from "../lib/worker-pay-period";
 import { expenseWeek, sumExpenses } from "../lib/operational-reports";
 import { refreshAlertRecords, useAlertRecordFocus, type AlertRecord } from "./alert-record";
@@ -26,6 +26,7 @@ type Client = { id: string; name: string };
 type BillableService = {
   id: string;
   service_date: string;
+  source_plate: string | null;
   merchandise: string | null;
   origin: string | null;
   destination: string | null;
@@ -134,6 +135,11 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
   const [error, setError] = useState(""),
     [message, setMessage] = useState("");
   const [clientFilter, setClientFilter] = useState("all");
+  const pendingDialog = useRef<HTMLDialogElement>(null);
+  const billableDialog = useRef<HTMLDialogElement>(null);
+  const [dispatchDate, setDispatchDate] = useState("");
+  const [dispatchLoadFailed, setDispatchLoadFailed] = useState(false);
+  const [billingLoadFailed, setBillingLoadFailed] = useState(false);
   const [form, setForm] = useState({
     service_id: "",
     invoice_number: "",
@@ -162,21 +168,23 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
         .select("id,name")
         .eq("active", true)
         .order("name"),
-      supabase
+      readFinancialRows((start, end) => supabase!
         .from("services")
-        .select("id,service_date,merchandise,origin,destination,client_id,clients(name),vehicles(plate)")
+        .select("id,service_date,source_plate,merchandise,origin,destination,client_id,clients(name),vehicles(plate)")
         .eq("status", "Completado")
         .eq("invoiced", false)
         .gte("service_date",period.start)
         .lte("service_date",period.end)
-        .order("service_date", { ascending: false }),
+        .order("service_date", { ascending: false }).order("id").range(start, end)),
     ]);
+    setBillingLoadFailed(Boolean(a.error || b.error || c.error));
+    setDispatchLoadFailed(Boolean(c.error));
+    if (!c.error) setBillableServices((c.data || []) as unknown as BillableService[]);
     if (a.error || b.error || c.error)
       setError(a.error?.message || b.error?.message || c.error?.message || "");
     else {
       setRows((a.data || []) as unknown as Invoice[]);
       setClients((b.data || []) as Client[]);
-      setBillableServices((c.data || []) as unknown as BillableService[]);
     }
     setLoading(false);
   }, [period.start,period.end]);
@@ -215,9 +223,22 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
     else { setMessage('Factura adjuntada correctamente.'); await load(); }
     setUploadingId('');
   }
-  const invoiceClients = [...new Set(rows.map(row => row.clients?.name || "Sin cliente"))].sort((a,b)=>a.localeCompare(b,"es-PE")),
+  const invoiceClients = [...new Set([...rows, ...billableServices].map(row => row.clients?.name || "Sin cliente"))].sort((a,b)=>a.localeCompare(b,"es-PE")),
     visibleRows = rows.filter(row => clientFilter === "all" || (row.clients?.name || "Sin cliente") === clientFilter),
     { billed: total, pending } = summarizeInvoices(visibleRows);
+  const clientDispatches = billableServices.filter(service =>
+    clientFilter === "all" || (service.clients?.name || "Sin cliente") === clientFilter);
+  const dispatchDates = [...new Set(clientDispatches.map(service => service.service_date))];
+  const selectedDispatchDate = dispatchDates.includes(dispatchDate) ? dispatchDate : "";
+  const visibleDispatches = clientDispatches.filter(service =>
+    !selectedDispatchDate || service.service_date === selectedDispatchDate);
+  const selectionLabel = `${month === "all" ? `Todo el año ${year}` : `${month}/${year}`} · ${clientFilter === "all" ? "Todos los clientes" : clientFilter}`;
+  const pendingRows = visibleRows
+    .map(invoice => ({ invoice, balance: invoicePendingBalance(invoice) }))
+    .filter(({ balance }) => balance > 0);
+  const formatAmount = (amount: number) => `S/ ${amount.toLocaleString("es-PE", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
+  })}`;
   return (
     <main className="content">
       <section className="welcome">
@@ -226,8 +247,94 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
           <h2>Facturación</h2>
           <p>Registro y seguimiento de comprobantes por cliente.</p>
         </div>
-
+        <div className="billing-summary-actions">
+          <button type="button" className="primary" onClick={() => pendingDialog.current?.showModal()}>
+            <Receipt size={19} /> Ver facturas pendientes
+          </button>
+          <button type="button" className="secondary" onClick={() => {
+            setDispatchDate("");
+            billableDialog.current?.showModal();
+          }}>
+            Ver despachos por facturar
+          </button>
+        </div>
       </section>
+      <dialog ref={pendingDialog} className="action-modal invoice-pending-dialog" aria-labelledby="invoice-pending-title">
+        <button type="button" className="secondary invoice-pending-close" onClick={() => pendingDialog.current?.close()}>
+          Cerrar
+        </button>
+        <h3 id="invoice-pending-title">Facturas pendientes de cobro</h3>
+        <p className="report-description">{selectionLabel}</p>
+        {loading ? <p role="status">Cargando facturas…</p> : billingLoadFailed ? (
+          <p role="alert">No se pudo cargar el resumen de facturas.</p>
+        ) : pendingRows.length === 0 ? (
+          <p>No hay facturas pendientes para estos filtros.</p>
+        ) : (
+          <>
+            <p><strong>{formatAmount(pending)}</strong> por cobrar en {pendingRows.length} {pendingRows.length === 1 ? "factura" : "facturas"}.</p>
+            <div className="table-scroll" tabIndex={0} role="region" aria-label="Detalle de facturas pendientes">
+              <table className="data-table">
+                <thead><tr><th>Emisión</th><th>Factura</th><th>Cliente</th><th>Facturado</th><th>Cobrado</th><th>Saldo</th><th>Pago</th></tr></thead>
+                <tbody>
+                  {pendingRows.map(({ invoice, balance }) => {
+                    const status = invoicePaymentStatus(invoice);
+                    return (
+                      <tr key={invoice.id}>
+                        <td>{invoice.issue_date || "—"}</td>
+                        <td>{invoice.invoice_number || invoice.concept || "—"}</td>
+                        <td>{invoice.clients?.name || "Sin cliente"}</td>
+                        <td>{formatAmount(Number(invoice.amount_with_tax))}</td>
+                        <td>{formatAmount(Number(invoice.paid_amount) || 0)}</td>
+                        <td><strong>{formatAmount(balance)}</strong></td>
+                        <td><b className={`table-status ${invoiceStatusTone(status)}`}>{status}</b></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </dialog>
+      <dialog ref={billableDialog} className="action-modal invoice-pending-dialog" aria-labelledby="dispatch-billing-title">
+        <button type="button" className="secondary invoice-pending-close" onClick={() => billableDialog.current?.close()}>
+          Cerrar
+        </button>
+        <h3 id="dispatch-billing-title">Despachos pendientes de facturar</h3>
+        <p className="report-description">{selectionLabel}</p>
+        {loading ? <p role="status">Cargando despachos…</p> : dispatchLoadFailed ? (
+          <p role="alert">No se pudo cargar el resumen de despachos.</p>
+        ) : clientDispatches.length === 0 ? (
+          <p>No hay despachos completados pendientes de facturar para estos filtros.</p>
+        ) : (
+          <>
+            <label>
+              Fecha de despacho
+              <select value={selectedDispatchDate} onChange={event => setDispatchDate(event.target.value)}>
+                <option value="">Todas las fechas del periodo</option>
+                {dispatchDates.map(date => <option key={date} value={date}>{date}</option>)}
+              </select>
+            </label>
+            <p role="status"><strong>{visibleDispatches.length}</strong> {visibleDispatches.length === 1 ? "despacho por facturar" : "despachos por facturar"}</p>
+            <div className="table-scroll" tabIndex={0} role="region" aria-label="Detalle de despachos pendientes">
+              <table className="data-table">
+                <thead><tr><th>Fecha</th><th>Cliente</th><th>Entrega</th><th>Destino</th><th>Placa</th></tr></thead>
+                <tbody>
+                  {visibleDispatches.map(service => (
+                    <tr key={service.id}>
+                      <td>{service.service_date}</td>
+                      <td>{service.clients?.name || "Sin cliente"}</td>
+                      <td>{service.merchandise || "—"}</td>
+                      <td>{service.destination || "—"}</td>
+                      <td>{service.source_plate || service.vehicles?.plate || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </dialog>
       <Notice error={error} message={message} />
       <section className="panel billing-period-filter invoice-period-filter"><label>Periodo de facturación<select value={month} onChange={event=>{setMonth(event.target.value);setClientFilter("all")}}><option value="all">Todo el año {year}</option>{monthOptions.map(value=><option value={value} key={value}>{new Date(2000,Number(value)-1,1).toLocaleDateString("es-PE",{month:"long"})} {year}</option>)}</select></label><label>Cliente<select value={clientFilter} onChange={event=>setClientFilter(event.target.value)}><option value="all">Todos los clientes</option>{invoiceClients.map(name=><option value={name} key={name}>{name}</option>)}</select></label></section>
       <FinancialSummary year={year} month={month} />
@@ -246,7 +353,7 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
         </article>
         <article className="metric purple">
           <span>Servicios por facturar</span>
-          <strong>{billableServices.length}</strong>
+          <strong>{loading || dispatchLoadFailed ? "—" : clientDispatches.length}</strong>
         </article>
       </section>
 

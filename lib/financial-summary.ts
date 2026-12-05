@@ -32,12 +32,16 @@ export async function readFinancialRows<T, E>(
   return { data: rows, error: null };
 }
 
+export function invoicePendingBalance(row: FinancialInvoice) {
+  if (row.status.trim().toLowerCase() === "pagado") return 0;
+  return Math.max(0, (Number(row.amount_with_tax) || 0) - (Number(row.paid_amount) || 0));
+}
+
 export function summarizeInvoices(rows: FinancialInvoice[]) {
   return rows.reduce((totals, row) => {
     const billed = Number(row.amount_with_tax) || 0;
     const collected = Number(row.paid_amount) || 0;
-    const markedPaid = row.status.trim().toLowerCase() === "pagado";
-    const pending = markedPaid ? 0 : Math.max(0, billed - collected);
+    const pending = invoicePendingBalance(row);
     return {
       billed: totals.billed + billed,
       collected: totals.collected + collected,
