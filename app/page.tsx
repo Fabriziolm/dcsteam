@@ -1,6 +1,9 @@
 "use client";
 
 import { alertRecordsChanged, type AlertRecord } from "./alert-record";
+import { dispatchReadyToBill, readDispatchCheckouts } from "../lib/dispatch-billing";
+import { readFinancialRows } from "../lib/financial-summary";
+import { limaDate } from "../lib/worker-pay-period";
 
 import {
   ArrowRight,
@@ -361,7 +364,9 @@ function Header({
     let cancelled = false;
     const loadNotices = async () => {
       const request = ++noticeSequence.current;
-      const [findingResult, expenseResult, dailyResult, weeklyResult, serviceResult] =
+      const today = limaDate();
+      const canTrackBilling = role === "Administrador";
+      const [findingResult, expenseResult, dailyResult, weeklyResult, serviceResult, checkoutResult] =
         await Promise.all([
           client
             .from("findings")
@@ -386,14 +391,17 @@ function Header({
             .not("receipt_url", "is", null)
             .neq("status", "Rechazado")
             .gte("expense_date", weekDate),
-          client
+          canTrackBilling ? readFinancialRows((start, end) => client
             .from("services")
-            .select("id,service_date,destination,billing_remind_at,clients(name),vehicles(plate)")
-            .eq("status", "Completado")
+            .select("id,service_date,status,source_system,service_assignments(user_id),destination,billing_remind_at,clients(name),vehicles(plate)")
+            .neq("status", "Cancelado")
             .eq("invoiced", false)
+            .lte("service_date", today)
+            .or(`status.eq.Completado,source_system.eq.google_sheets,service_date.eq.${today}`)
             .or(`billing_remind_at.is.null,billing_remind_at.lte.${new Date().toISOString()}`)
             .order("service_date", { ascending: false })
-            .limit(20),
+            .order("id").range(start, end)) : { data: [] },
+          canTrackBilling ? readDispatchCheckouts(client, today) : { data: [] },
         ]);
       if (cancelled || request !== noticeSequence.current) return;
       setNotices({
@@ -410,7 +418,8 @@ function Header({
             (sum, expense) => sum + Number(expense.amount),
             0,
           ) ?? 0,
-        billableServices: (serviceResult.data ?? []) as unknown as Array<{
+        billableServices: (serviceResult.data ?? []).filter(service =>
+          dispatchReadyToBill(service, today, checkoutResult.data ?? [])).slice(0, 20) as unknown as Array<{
           id: string;
           service_date: string;
           destination: string | null;
@@ -515,13 +524,13 @@ function Header({
                   <CurrencyDollar size={18} />
                   <span>
                     <b>
-                      {notices.billableServices.length} entregas completadas pendientes de facturar
+                      {notices.billableServices.length} despachos pendientes de facturar
                     </b>
                     <small>Revisar y facturar al cierre del día.</small>
                     {notices.billableServices.map((service) => (
                       <span className="billing-alert-item" key={service.id}>
                         <small>
-                          {service.service_date} · Pedido entregado en {service.destination || "destino registrado"} · {service.clients?.name || "Cliente pendiente"} · {service.vehicles?.plate || "Sin unidad"}
+                          {service.service_date} · {service.destination || "Sin destino registrado"} · {service.clients?.name || "Cliente pendiente"} · {service.vehicles?.plate || "Sin unidad"}
                         </small>
                         <span>
                           <button onClick={() => openRecord({ kind: "billable", id: service.id, date: service.service_date })}>Ver entrega</button>

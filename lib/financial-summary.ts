@@ -2,6 +2,8 @@ export type FinancialInvoice = {
   amount_with_tax: number;
   paid_amount: number;
   status: string;
+  source_system?: string | null;
+  withholding_amount?: number;
 };
 
 export type CashMovementAmount = {
@@ -33,14 +35,22 @@ export async function readFinancialRows<T, E>(
 }
 
 export function invoicePendingBalance(row: FinancialInvoice) {
-  if (row.status.trim().toLowerCase() === "pagado") return 0;
-  return Math.max(0, (Number(row.amount_with_tax) || 0) - (Number(row.paid_amount) || 0));
+  const status = row.status.trim().toLowerCase();
+  if (status === "pagado" || status === "anulada") return 0;
+  const withholding = row.source_system === "google_sheets" ? Number(row.withholding_amount) || 0 : 0;
+  return Math.max(0, (Number(row.amount_with_tax) || 0) - withholding - invoiceCollectedAmount(row));
+}
+
+export function invoiceCollectedAmount(row: FinancialInvoice) {
+  const status = row.status.trim().toLowerCase();
+  if (row.source_system === "google_sheets" && status === "pendiente") return 0;
+  return Number(row.paid_amount) || 0;
 }
 
 export function summarizeInvoices(rows: FinancialInvoice[]) {
   return rows.reduce((totals, row) => {
     const billed = Number(row.amount_with_tax) || 0;
-    const collected = Number(row.paid_amount) || 0;
+    const collected = invoiceCollectedAmount(row);
     const pending = invoicePendingBalance(row);
     return {
       billed: totals.billed + billed,

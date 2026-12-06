@@ -113,12 +113,17 @@ function safeLog(value,secret){const text=String(value||"").replace(secret||"[mi
 function readServices(){
   const sh=SpreadsheetApp.openById(SOURCES.transport).getSheetByName("Registro Entregas");
   const values=sh.getRange(2,1,Math.max(0,sh.getLastRow()-1),21).getValues();
-  return values.map((r,i)=>({sourceKey:`transport:${i+2}`,date:isoDate(r[0]),day:text(r[1]),client:text(r[2]),invoiced:/^si$/i.test(text(r[3])),merchandise:text(r[4]),driver:text(r[5]),driverStart:isoTime(r[6]),driverEnd:isoTime(r[7]),assistant:text(r[9]),vehicle:text(r[13]),plate:text(r[14]),notes:text(r[15]),kmStart:num(r[16]),kmEnd:num(r[17]),gasoline:num(r[19]),glp:num(r[20])})).filter(r=>r.date&&r.client);
+  return values.map((r,i)=>({sourceKey:`transport:${i+2}`,date:isoDate(r[0]),day:text(r[1]),client:text(r[2]),invoiced:/^s[ií]$/i.test(text(r[3])),merchandise:text(r[4]),driver:text(r[5]),driverStart:isoTime(r[6]),driverEnd:isoTime(r[7]),assistant:text(r[9]),vehicle:text(r[13]),plate:text(r[14]),notes:text(r[15]),kmStart:num(r[16]),kmEnd:num(r[17]),gasoline:num(r[19]),glp:num(r[20])})).filter(r=>r.date&&r.client);
 }
 function readInvoices(){
   const sh=SpreadsheetApp.openById(SOURCES.invoices).getSheetByName("FACTURAS X COBRAR");
   const values=sh.getRange(2,2,Math.max(0,sh.getLastRow()-1),12).getValues();
-  return values.map((r,i)=>{const raw=text(r[9]).toUpperCase();return{sourceKey:`invoice:${i+2}`,issueDate:isoDate(r[0]),number:text(r[1]),paymentDate:isoDate(r[10]),client:text(r[3]),ruc:text(r[4]),withoutTax:num(r[5]),withTax:num(r[6]),withholding:num(r[7]),paid:num(r[8]),status:raw.includes("PAGADO")?"Pagado":raw.includes("PARCIAL")?"Parcial":"Pendiente",concept:text(r[11])}}).filter(r=>r.client);
+  return values.map((r,i)=>{
+    const raw=text(r[9]).toUpperCase();
+    const status=raw.includes("ANULAD")?"Anulada":raw.includes("PARCIAL")?"Parcial":raw==="PAGADO"||raw==="PAGADA"?"Pagado":"Pendiente";
+    const paid=status==="Pagado"||status==="Parcial"?num(r[8]):0;
+    return {sourceKey:`invoice:${i+2}`,issueDate:isoDate(r[0]),number:text(r[1]),paymentDate:isoDate(r[10]),client:text(r[3]),ruc:text(r[4]),withoutTax:num(r[5]),withTax:num(r[6]),withholding:num(r[7]),paid,status,concept:text(r[11])};
+  }).filter(r=>r.client);
 }
 function readCashData(){
   const sh=SpreadsheetApp.openById(SOURCES.cash).getSheetByName("EXPRES 2026");

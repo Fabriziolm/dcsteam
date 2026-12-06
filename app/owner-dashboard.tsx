@@ -8,7 +8,7 @@ import { limaDate } from "../lib/worker-pay-period";
 import { useReportingYear, yearRange } from "./reporting-year";
 import type { AlertRecord } from "./alert-record";
 
-type Invoice={id:string;invoice_number:string|null;issue_date:string|null;amount_with_tax:number;paid_amount:number;status:string;source_system:string|null;updated_at:string;clients:{name:string}|null};
+type Invoice={id:string;invoice_number:string|null;issue_date:string|null;amount_with_tax:number;paid_amount:number;withholding_amount:number;status:string;source_system:string|null;updated_at:string;clients:{name:string}|null};
 type Service={id:string;destination:string|null;service_date:string;status:string;client_id:string|null;vehicle_id:string|null;km_start:number|null;km_end:number|null;notes:string|null;source_system:string|null;updated_at:string;clients:{name:string}|null};
 type Expense={amount:number;category:string;status:string;expense_date:string;source_system:string|null;updated_at:string;vehicles:{name:string;plate:string}|null};
 type WorkEntry={user_id:string;work_date:string;clock_in:string|null;clock_out:string|null;break_minutes:number};
@@ -30,7 +30,7 @@ export function LiveOwnerDashboard({ onNavigate, onOpenRecord }: { onNavigate: (
   const alertsRef=useRef<HTMLElement|null>(null);
   const loadSequence = useRef(0);
   const load=useCallback(async()=>{if(!supabase)return;const request = ++loadSequence.current;setLoading(true);setError("");const [a,b,c,d,e,f,g,cash,currentCash,closing]=await Promise.all([
-    readFinancialRows((start, end) => supabase!.from("invoices").select("id,invoice_number,issue_date,amount_with_tax,paid_amount,status,source_system,updated_at,clients(name)").eq("source_system","google_sheets").neq("status","Anulada").gte("issue_date",range.start).lte("issue_date",range.end).order("id").range(start, end)),
+    readFinancialRows((start, end) => supabase!.from("invoices").select("id,invoice_number,issue_date,amount_with_tax,paid_amount,withholding_amount,status,source_system,updated_at,clients(name)").eq("source_system","google_sheets").neq("status","Anulada").not("invoice_number","is",null).neq("invoice_number","").gte("issue_date",range.start).lte("issue_date",range.end).order("id").range(start, end)),
     supabase.from("services").select("id,destination,service_date,status,client_id,vehicle_id,km_start,km_end,notes,source_system,updated_at,clients(name)").gte("service_date",range.start).lte("service_date",range.end).order("service_date"),
     supabase.from("expenses").select("amount,category,status,expense_date,source_system,updated_at,vehicles(name,plate)").neq("status","Rechazado").gte("expense_date",range.start).lte("expense_date",range.end),
     supabase.from("vehicles").select("id,name,plate,current_km,status").eq("active",true).order("name"),

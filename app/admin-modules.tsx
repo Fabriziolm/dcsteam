@@ -13,7 +13,8 @@ import {
 } from "@phosphor-icons/react";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { currentCashBalance, hasPaidAmountDifference, invoicePendingBalance, readFinancialRows, summarizeCash, summarizeInvoices } from "../lib/financial-summary";
+import { currentCashBalance, hasPaidAmountDifference, invoiceCollectedAmount, invoicePendingBalance, readFinancialRows, summarizeCash, summarizeInvoices } from "../lib/financial-summary";
+import { dispatchReadyToBill, readDispatchCheckouts } from "../lib/dispatch-billing";
 import { limaDate, payDateLabel } from "../lib/worker-pay-period";
 import { expenseWeek, sumExpenses } from "../lib/operational-reports";
 import { refreshAlertRecords, useAlertRecordFocus, type AlertRecord } from "./alert-record";
@@ -27,6 +28,9 @@ type BillableService = {
   id: string;
   service_date: string;
   source_plate: string | null;
+  source_system: string | null;
+  status: string;
+  service_assignments: { user_id: string }[];
   merchandise: string | null;
   origin: string | null;
   destination: string | null;
@@ -49,6 +53,8 @@ type Invoice = {
   issue_date: string | null;
   amount_with_tax: number;
   paid_amount: number;
+  withholding_amount: number;
+  source_system: string | null;
   status: string;
   concept: string | null;
   attachment_path: string | null;
@@ -66,10 +72,10 @@ function invoiceStatusTone(status: string) {
 
 function invoicePaymentStatus(invoice: Invoice) {
   const amount = Number(invoice.amount_with_tax) || 0;
-  const paid = Number(invoice.paid_amount) || 0;
+  const paid = invoiceCollectedAmount(invoice);
   const status = invoice.status.trim().toLocaleLowerCase("es-PE");
 
-  if (status === "pagado" || (amount > 0 && paid >= amount)) return "Pagado";
+  if (status === "pagado" || (amount > 0 && paid > 0 && invoicePendingBalance(invoice) === 0)) return "Pagado";
   if (status === "parcial" || paid > 0) return "Pago parcial";
   return "No pagado";
 }
@@ -123,7 +129,7 @@ function FinancialSummary({year,month}:{year:number;month:string}){
 
 export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
   const {year}=useReportingYear(),range=yearRange(year);
-  const [month,setMonth]=useState(()=>alert?.date?.startsWith(String(year)) ? alert.date.slice(5,7) : new Date().getFullYear()===year ? String(new Date().getMonth()+1).padStart(2,"0") : "all");
+  const [month,setMonth]=useState(()=>alert?.date?.startsWith(String(year)) ? alert.date.slice(5,7) : "all");
   const period=periodForMonth(year,month,range);
   const [rows, setRows] = useState<Invoice[]>([]),
     [clients, setClients] = useState<Client[]>([]),
@@ -139,6 +145,9 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
   const billableDialog = useRef<HTMLDialogElement>(null);
   const [dispatchDate, setDispatchDate] = useState("");
   const [dispatchLoadFailed, setDispatchLoadFailed] = useState(false);
+  const [today, setToday] = useState(limaDate);
+  const [checkouts, setCheckouts] = useState<{service_id: string | null; user_id: string}[]>([]);
+  const billingRequest = useRef(0);
   const [billingLoadFailed, setBillingLoadFailed] = useState(false);
   const [form, setForm] = useState({
     service_id: "",
@@ -149,17 +158,21 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
     concept: "",
     status: "Pendiente",
   });
-  const load = useCallback(async () => {
+  const load = useCallback(async (background = false) => {
     if (!supabase) return;
-    setLoading(true);
-    const [a, b, c] = await Promise.all([
+    const request = ++billingRequest.current;
+    if (!background) setLoading(true);
+    const businessDate = limaDate();
+    const [a, b, c, attendance] = await Promise.all([
       readFinancialRows((start, end) => supabase!
         .from("invoices")
         .select(
-          "id,invoice_number,issue_date,amount_with_tax,paid_amount,status,concept,attachment_path,attachment_name,clients(name)",
+          "id,invoice_number,issue_date,amount_with_tax,paid_amount,withholding_amount,source_system,status,concept,attachment_path,attachment_name,clients(name)",
         )
         .eq("source_system", "google_sheets")
         .neq("status", "Anulada")
+        .not("invoice_number", "is", null)
+        .neq("invoice_number", "")
         .gte("issue_date",period.start)
         .lte("issue_date",period.end)
         .order("issue_date", { ascending: false }).order("id").range(start, end)),
@@ -170,22 +183,24 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
         .order("name"),
       readFinancialRows((start, end) => supabase!
         .from("services")
-        .select("id,service_date,source_plate,merchandise,origin,destination,client_id,clients(name),vehicles(plate)")
-        .eq("status", "Completado")
+        .select("id,service_date,source_plate,source_system,status,service_assignments(user_id),merchandise,origin,destination,client_id,clients(name),vehicles(plate)")
+        .neq("status", "Cancelado")
         .eq("invoiced", false)
         .gte("service_date",period.start)
         .lte("service_date",period.end)
         .order("service_date", { ascending: false }).order("id").range(start, end)),
+      readDispatchCheckouts(supabase, businessDate),
     ]);
-    setBillingLoadFailed(Boolean(a.error || b.error || c.error));
+    if (request !== billingRequest.current) return;
+    setBillingLoadFailed(Boolean(a.error));
     setDispatchLoadFailed(Boolean(c.error));
+    setToday(businessDate);
+    setCheckouts(attendance.data || []);
     if (!c.error) setBillableServices((c.data || []) as unknown as BillableService[]);
-    if (a.error || b.error || c.error)
-      setError(a.error?.message || b.error?.message || c.error?.message || "");
-    else {
-      setRows((a.data || []) as unknown as Invoice[]);
-      setClients((b.data || []) as Client[]);
-    }
+    if (!a.error) setRows(((a.data || []) as unknown as Invoice[]).filter(row => row.invoice_number?.trim()));
+    if (!b.error) setClients((b.data || []) as Client[]);
+    if (a.error || b.error || c.error || attendance.error)
+      setError(a.error?.message || b.error?.message || c.error?.message || attendance.error?.message || "");
     setLoading(false);
   }, [period.start,period.end]);
   useEffect(() => {
@@ -193,10 +208,16 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
     if (!supabase) return;
     const client = supabase;
     const channel = client.channel("billing-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "invoices" }, () => void load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => void load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "invoices" }, () => void load(true))
+      .on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => void load(true))
+      .on("postgres_changes", { event: "*", schema: "public", table: "time_entries" }, () => void load(true))
       .subscribe();
-    return () => { void client.removeChannel(channel); };
+    const timer = window.setInterval(() => void load(true), 30000);
+    return () => {
+      billingRequest.current++;
+      window.clearInterval(timer);
+      void client.removeChannel(channel);
+    };
   }, [load]);
   async function openInvoiceFile(path: string) {
     if (!supabase) return;
@@ -232,6 +253,8 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
   const selectedDispatchDate = dispatchDates.includes(dispatchDate) ? dispatchDate : "";
   const visibleDispatches = clientDispatches.filter(service =>
     !selectedDispatchDate || service.service_date === selectedDispatchDate);
+  const readyDispatchCount = clientDispatches.filter(service => dispatchReadyToBill(service, today, checkouts)).length;
+  const readyVisibleCount = visibleDispatches.filter(service => dispatchReadyToBill(service, today, checkouts)).length;
   const selectionLabel = `${month === "all" ? `Todo el año ${year}` : `${month}/${year}`} · ${clientFilter === "all" ? "Todos los clientes" : clientFilter}`;
   const pendingRows = visibleRows
     .map(invoice => ({ invoice, balance: invoicePendingBalance(invoice) }))
@@ -274,7 +297,7 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
             <p><strong>{formatAmount(pending)}</strong> por cobrar en {pendingRows.length} {pendingRows.length === 1 ? "factura" : "facturas"}.</p>
             <div className="table-scroll" tabIndex={0} role="region" aria-label="Detalle de facturas pendientes">
               <table className="data-table">
-                <thead><tr><th>Emisión</th><th>Factura</th><th>Cliente</th><th>Facturado</th><th>Cobrado</th><th>Saldo</th><th>Pago</th></tr></thead>
+                <thead><tr><th>Emisión</th><th>Factura</th><th>Cliente</th><th>Facturado</th><th>Detracción</th><th>Cobrado</th><th>Saldo</th><th>Pago</th></tr></thead>
                 <tbody>
                   {pendingRows.map(({ invoice, balance }) => {
                     const status = invoicePaymentStatus(invoice);
@@ -284,7 +307,8 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
                         <td>{invoice.invoice_number || invoice.concept || "—"}</td>
                         <td>{invoice.clients?.name || "Sin cliente"}</td>
                         <td>{formatAmount(Number(invoice.amount_with_tax))}</td>
-                        <td>{formatAmount(Number(invoice.paid_amount) || 0)}</td>
+                        <td>{formatAmount(Number(invoice.withholding_amount) || 0)}</td>
+                        <td>{formatAmount(invoiceCollectedAmount(invoice))}</td>
                         <td><strong>{formatAmount(balance)}</strong></td>
                         <td><b className={`table-status ${invoiceStatusTone(status)}`}>{status}</b></td>
                       </tr>
@@ -305,7 +329,7 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
         {loading ? <p role="status">Cargando despachos…</p> : dispatchLoadFailed ? (
           <p role="alert">No se pudo cargar el resumen de despachos.</p>
         ) : clientDispatches.length === 0 ? (
-          <p>No hay despachos completados pendientes de facturar para estos filtros.</p>
+          <p>No hay despachos sin facturar para estos filtros.</p>
         ) : (
           <>
             <label>
@@ -315,10 +339,10 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
                 {dispatchDates.map(date => <option key={date} value={date}>{date}</option>)}
               </select>
             </label>
-            <p role="status"><strong>{visibleDispatches.length}</strong> {visibleDispatches.length === 1 ? "despacho por facturar" : "despachos por facturar"}</p>
+            <p role="status"><strong>{readyVisibleCount}</strong> pendientes de facturar · {visibleDispatches.length - readyVisibleCount} por cerrar</p>
             <div className="table-scroll" tabIndex={0} role="region" aria-label="Detalle de despachos pendientes">
               <table className="data-table">
-                <thead><tr><th>Fecha</th><th>Cliente</th><th>Entrega</th><th>Destino</th><th>Placa</th></tr></thead>
+                <thead><tr><th>Fecha</th><th>Cliente</th><th>Entrega</th><th>Destino</th><th>Placa</th><th>Facturación</th></tr></thead>
                 <tbody>
                   {visibleDispatches.map(service => (
                     <tr key={service.id}>
@@ -327,6 +351,7 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
                       <td>{service.merchandise || "—"}</td>
                       <td>{service.destination || "—"}</td>
                       <td>{service.source_plate || service.vehicles?.plate || "—"}</td>
+                      <td>{dispatchReadyToBill(service, today, checkouts) ? "Pendiente de facturar" : "Por cerrar"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -353,7 +378,7 @@ export function BillingManagement({ alert }: { alert?: AlertRecord } = {}) {
         </article>
         <article className="metric purple">
           <span>Servicios por facturar</span>
-          <strong>{loading || dispatchLoadFailed ? "—" : clientDispatches.length}</strong>
+          <strong>{loading || dispatchLoadFailed ? "—" : readyDispatchCount}</strong>
         </article>
       </section>
 
