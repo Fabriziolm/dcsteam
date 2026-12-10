@@ -468,6 +468,7 @@ export function ExpensesManagement({ alert }: { alert?: AlertRecord } = {}) {
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
   const [week, setWeek] = useState("");
+  const [pendingOnly, setPendingOnly] = useState(false);
   useAlertRecordFocus(alert?.id, loading);
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -630,68 +631,40 @@ export function ExpensesManagement({ alert }: { alert?: AlertRecord } = {}) {
   const comparedUnits = [...new Set([...selectedByUnit.keys(), ...previousByUnit.keys()])];
   const weeklyTotal = selectedExpenses.reduce((sum, row) => sum + Number(row.amount), 0);
   const chartMax = Math.max(1, ...byCategory.map(([, amount]) => amount));
+  const pendingExpenses = rows.filter(row => row.status === "Pendiente");
+  const visibleExpenses = pendingOnly && !alert?.id ? pendingExpenses : rows;
+  const periodLabel = month === "all" ? String(year) : new Date(year, Number(month) - 1, 1).toLocaleDateString("es-PE", { month: "long", year: "numeric" });
   return (
-    <main className="content">
-      <section className="welcome">
-        <div>
-          <span className="live-dot">GASTOS DESDE LA APP</span>
-          <h2>Gastos operativos</h2>
-          <p>
-            Comprobantes enviados por choferes y auxiliares. Esta información no
-            se envía a Google Sheets.
-          </p>
-        </div>
-        <button
-          className="primary"
-          disabled={downloading || weekly.length === 0}
-          onClick={() => void downloadWeeklyFolder()}
-        >
-          {downloading ? (
-            <SpinnerGap className="spin" size={19} />
-          ) : (
-            <DownloadSimple size={19} />
-          )}{" "}
-          {downloading ? "Preparando ZIP…" : "Descargar carpeta semanal"}
-        </button>
-      </section>
+    <main className="content admin-cash">
+      <section className="welcome"><h2>Caja y gastos</h2></section>
       <Notice error={error} message={message} />
-      <section className="panel billing-period-filter"><label>Periodo de caja<select value={month} onChange={event=>setMonth(event.target.value)}><option value="all">Todo el año {year}</option>{monthOptions.map(value=><option value={value} key={value}>{new Date(2000,Number(value)-1,1).toLocaleDateString("es-PE",{month:"long"})} {year}</option>)}</select></label></section>
-      <section className="metrics-grid compact">
-        <article className="metric green"><span>Entradas registradas</span><strong>S/ {sheetIncome.toLocaleString("es-PE",{minimumFractionDigits:2})}</strong></article>
-        <article className="metric amber"><span>Salidas registradas</span><strong>S/ {sheetExpense.toLocaleString("es-PE",{minimumFractionDigits:2})}</strong></article>
-        <article className="metric blue"><span>Saldo actual</span><strong>S/ {currentBalance.toLocaleString("es-PE",{minimumFractionDigits:2})}</strong><small>{currentCashOpening?`Calculado al día · último cierre registrado: ${currentCashOpening.balance_date}`:"Entradas menos salidas acumuladas"}</small></article>
+      <section className="panel admin-cash-summary" aria-label="Resumen de caja">
+        <label>Periodo de caja
+          <select value={month} onChange={event => setMonth(event.target.value)}>
+            <option value="all">Todo el año {year}</option>
+            {monthOptions.map(value => <option value={value} key={value}>{new Date(year, Number(value) - 1, 1).toLocaleDateString("es-PE", { month: "long", year: "numeric" })}</option>)}
+          </select>
+        </label>
+        <div className="admin-cash-totals">
+          <div><span>Saldo actual de caja</span><strong>{loading ? "…" : `S/ ${currentBalance.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`}</strong><small>{currentCashOpening ? `Último cierre: ${currentCashOpening.balance_date}` : "Entradas menos salidas acumuladas"}</small></div>
+          <div><span>Gastos pendientes</span><strong>{loading ? "…" : pendingExpenses.length}</strong><small>{periodLabel}</small></div>
+        </div>
+        <details className="admin-disclosure">
+          <summary>Totales del período <small>{periodLabel}</small></summary>
+          <dl className="admin-cash-period-totals">
+            <div><dt>Entradas sincronizadas</dt><dd>S/ {sheetIncome.toFixed(2)}</dd></div>
+            <div><dt>Salidas sincronizadas</dt><dd>S/ {sheetExpense.toFixed(2)}</dd></div>
+            <div><dt>Gastos registrados en la app</dt><dd>S/ {total.toFixed(2)}</dd></div>
+          </dl>
+        </details>
       </section>
-      <section className="panel data-panel"><div className="panel-title"><div><span>FUENTE: GOOGLE SHEETS</span><h3>Entradas y salidas sincronizadas</h3></div><b className="status green-status">Solo lectura</b></div><div className="table-scroll"><table className="data-table"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Concepto</th><th>Importe</th></tr></thead><tbody>{cashRows.slice(0,150).map(row=><tr key={row.id}><td>{row.movement_date}</td><td><b className={`status ${row.movement_type==="Ingreso"?"green-status":"amber-status"}`}>{row.movement_type}</b></td><td>{row.concept}</td><td>S/ {Number(row.amount).toFixed(2)}</td></tr>)}</tbody></table></div></section>
-      <section className="metrics-grid compact">
-        <article className="metric blue">
-          <span>Total registrado en la app</span>
-          <strong>
-            S/ {total.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-          </strong>
-        </article>
-        <article className="metric amber">
-          <span>Pendientes de revisión</span>
-          <strong>{rows.filter((r) => r.status === "Pendiente").length}</strong>
-        </article>
-        <article className="metric green"><span>Total de la semana consultada</span><strong>S/ {weeklyTotal.toFixed(2)}</strong>{selectedWeek && <small>Semana del {payDateLabel(selectedWeek)}</small>}</article>
-      </section>
-      {loading ? <p>Cargando gastos operativos…</p> : <>
-      <section className="expense-charts">
-        <article className="panel"><div className="panel-title"><h3>Gasto por unidad</h3></div>
-          {byVehicle.length ? <div className="table-scroll"><table className="data-table"><thead><tr><th>Unidad</th><th>Importe del período</th></tr></thead><tbody>{byVehicle.map(([unit, amount]) => <tr key={unit}><td>{unit}</td><td>S/ {amount.toFixed(2)}</td></tr>)}</tbody></table></div> : <p>Sin gastos operativos en el período seleccionado.</p>}
-        </article>
-        <article className="panel"><div className="panel-title"><h3>Gasto por categoría</h3></div>
-          {byCategory.length ? <div className="expense-bars category-bars">{byCategory.map(([label, amount]) => <div key={label}><span>{label}</span><i><b style={{width: (amount / chartMax) * 100 + "%"}} /></i><strong>S/ {amount.toFixed(2)}</strong></div>)}</div> : <p>Sin categorías registradas en el período.</p>}
-        </article>
-      </section>
-      <section className="panel weekly-expense-panel"><div className="panel-title"><h3>Comparativo semanal por unidad</h3></div>
-        {selectedWeek ? <><label>Semana del <select value={selectedWeek} onChange={event => setWeek(event.target.value)}>{weeks.map(value => <option key={value} value={value}>{payDateLabel(value)}</option>)}</select></label>
-          <p className="report-description">Compara semanas de lunes a domingo con los gastos del período de caja seleccionado.</p>
-          <div className="table-scroll"><table className="data-table"><thead><tr><th>Unidad</th><th>Semana del {payDateLabel(previousWeek)}</th><th>Semana del {payDateLabel(selectedWeek)}</th></tr></thead><tbody>
-            {comparedUnits.map(unit => <tr key={unit}><td>{unit}</td><td>{previousWeek < expenseWeek(period.start) ? "—" : "S/ " + (previousByUnit.get(unit) || 0).toFixed(2)}</td><td>S/ {(selectedByUnit.get(unit) || 0).toFixed(2)}</td></tr>)}
-          </tbody></table></div>
-        </> : <p>Sin semanas con gastos en el período seleccionado.</p>}
-      </section></>}
+      <section className="admin-cash-receipts">
+        <div className="panel-title">
+          <h3>Comprobantes del período</h3>
+          {!alert?.id && <button type="button" className="admin-outline" aria-pressed={pendingOnly} onClick={() => setPendingOnly(value => !value)}>
+            {pendingOnly ? "Ver todos" : "Solo pendientes"}
+          </button>}
+        </div>
       <DataTable loading={loading} empty="No hay gastos enviados desde la app.">
         <thead>
           <tr>
@@ -706,7 +679,10 @@ export function ExpensesManagement({ alert }: { alert?: AlertRecord } = {}) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
+          {!visibleExpenses.length && <tr><td colSpan={8}>{pendingOnly && !alert?.id
+            ? "No hay gastos pendientes en este período."
+            : "No hay gastos enviados desde la app."}</td></tr>}
+          {visibleExpenses.map((r) => (
             <tr key={r.id} id={"alert-record-" + r.id} tabIndex={alert?.id === r.id ? -1 : undefined} className={alert?.id === r.id ? "alert-record-highlight" : undefined}>
               <td>{r.expense_date}</td>
               <td>{r.clients?.name || "—"}</td>
@@ -750,6 +726,37 @@ export function ExpensesManagement({ alert }: { alert?: AlertRecord } = {}) {
           ))}
         </tbody>
       </DataTable>
+        <button
+          className="admin-outline"
+          disabled={downloading || weekly.length === 0}
+          onClick={() => void downloadWeeklyFolder()}
+        >
+          {downloading ? (
+            <SpinnerGap className="spin" size={19} />
+          ) : (
+            <DownloadSimple size={19} />
+          )}{" "}
+          {downloading ? "Preparando ZIP…" : "Descargar carpeta semanal"}
+        </button>
+      </section>
+      <details className="panel admin-disclosure"><summary>Movimientos de Google Sheets <small>Solo lectura</small></summary><div className="table-scroll"><table className="data-table"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Concepto</th><th>Importe</th></tr></thead><tbody>{cashRows.slice(0,150).map(row=><tr key={row.id}><td>{row.movement_date}</td><td><b className={`status ${row.movement_type==="Ingreso"?"green-status":"amber-status"}`}>{row.movement_type}</b></td><td>{row.concept}</td><td>S/ {Number(row.amount).toFixed(2)}</td></tr>)}</tbody></table></div></details>
+      {loading ? <p>Cargando gastos operativos…</p> : <>
+      <details className="panel admin-disclosure"><summary>Gastos por unidad y categoría</summary><section className="expense-charts">
+        <article className="panel"><div className="panel-title"><h3>Gasto por unidad</h3></div>
+          {byVehicle.length ? <div className="table-scroll"><table className="data-table"><thead><tr><th>Unidad</th><th>Importe del período</th></tr></thead><tbody>{byVehicle.map(([unit, amount]) => <tr key={unit}><td>{unit}</td><td>S/ {amount.toFixed(2)}</td></tr>)}</tbody></table></div> : <p>Sin gastos operativos en el período seleccionado.</p>}
+        </article>
+        <article className="panel"><div className="panel-title"><h3>Gasto por categoría</h3></div>
+          {byCategory.length ? <div className="expense-bars category-bars">{byCategory.map(([label, amount]) => <div key={label}><span>{label}</span><i><b style={{width: (amount / chartMax) * 100 + "%"}} /></i><strong>S/ {amount.toFixed(2)}</strong></div>)}</div> : <p>Sin categorías registradas en el período.</p>}
+        </article>
+      </section></details>
+      <details className="panel weekly-expense-panel admin-disclosure"><summary>Comparativo semanal por unidad</summary>
+        {selectedWeek ? <><label>Semana del <select value={selectedWeek} onChange={event => setWeek(event.target.value)}>{weeks.map(value => <option key={value} value={value}>{payDateLabel(value)}</option>)}</select></label>
+          <p className="report-description">Gasto de la semana del {payDateLabel(selectedWeek)} en {periodLabel}: S/ {weeklyTotal.toFixed(2)}</p>
+          <div className="table-scroll"><table className="data-table"><thead><tr><th>Unidad</th><th>Semana del {payDateLabel(previousWeek)}</th><th>Semana del {payDateLabel(selectedWeek)}</th></tr></thead><tbody>
+            {comparedUnits.map(unit => <tr key={unit}><td>{unit}</td><td>{previousWeek < expenseWeek(period.start) ? "—" : "S/ " + (previousByUnit.get(unit) || 0).toFixed(2)}</td><td>S/ {(selectedByUnit.get(unit) || 0).toFixed(2)}</td></tr>)}
+          </tbody></table></div>
+        </> : <p>Sin semanas con gastos en el período seleccionado.</p>}
+      </details></>}
     </main>
   );
 }

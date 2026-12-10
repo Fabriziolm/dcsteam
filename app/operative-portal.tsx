@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  CalendarCheck,
   Camera,
   Car,
   CheckCircle,
@@ -103,10 +102,12 @@ export function OperativePortal({
   role,
   session,
   initialAction = null,
+  onViewPay,
 }: {
   role: Role;
   session: Session;
   initialAction?: Action;
+  onViewPay?: () => void;
 }) {
   const [services, setServices] = useState<Service[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -293,6 +294,17 @@ export function OperativePortal({
   const selectableVehicles = vehicles;
   const selectedVehicle = selectableVehicles.find(vehicle=>vehicle.id===form.vehicle_id);
   const completed = services.filter((s) => s.status === "Completado").length;
+  const todayServices = services.filter(service => service.service_date === today);
+  const isPending = (service: Service) => service.status !== "Completado" && service.status !== "Cancelado";
+  const routeStops = todayServices.filter(service =>
+    isPending(service) && service.destination_lat != null && service.destination_lng != null,
+  );
+  const agenda = [
+    ...todayServices.filter(service => service.status === "En ruta"),
+    ...todayServices.filter(service => service.status !== "En ruta" && isPending(service)),
+    ...todayServices.filter(service => !isPending(service)),
+    ...services.filter(service => service.service_date !== today),
+  ];
   const elapsed = useMemo(
     () =>
       shift?.clock_in
@@ -305,8 +317,6 @@ export function OperativePortal({
     () => summarizeWorkerPay(attendanceHistory, holidays, role, workerPayPeriod.weeks, payDate),
     [attendanceHistory, holidays, role, workerPayPeriod, payDate],
   );
-  const personalRecognizedMinutes = personalAttendanceSummary.recognizedMinutes;
-  const personalHours = `${Math.floor(personalRecognizedMinutes / 60)}h ${personalRecognizedMinutes % 60}m`;
 
   function currentPosition() {
     return new Promise<GeolocationPosition>((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }));
@@ -356,12 +366,18 @@ export function OperativePortal({
 
   function optimizeAssignedRoute(){
     setRouteMessage("");
-    const withCoordinates=services.filter(service=>service.destination_lat!=null&&service.destination_lng!=null);
+    const withCoordinates=routeStops;
     if(withCoordinates.length<2){setRouteMessage("Para optimizar necesitas al menos dos puntos con coordenadas.");return}
     navigator.geolocation.getCurrentPosition(position=>{
       let current={lat:position.coords.latitude,lng:position.coords.longitude},remaining=[...withCoordinates],ordered:Service[]=[];
       while(remaining.length){let nearestIndex=0,nearestDistance=Infinity;remaining.forEach((service,index)=>{const distance=distanceKm(current,{lat:service.destination_lat!,lng:service.destination_lng!});if(distance<nearestDistance){nearestDistance=distance;nearestIndex=index}});const [nearest]=remaining.splice(nearestIndex,1);ordered.push(nearest);current={lat:nearest.destination_lat!,lng:nearest.destination_lng!}}
-      const withoutCoordinates=services.filter(service=>service.destination_lat==null||service.destination_lng==null);setServices([...ordered,...withoutCoordinates]);setRouteMessage(`Ruta optimizada por cercanía: ${ordered.length} puntos con coordenadas.`);
+      setServices(current => {
+        const byId = new Map(current.map(service => [service.id, service]));
+        const order = ordered.map(service => byId.get(service.id)).filter((service): service is Service => Boolean(service));
+        const orderedIds = new Set(order.map(service => service.id));
+        return [...order, ...current.filter(service => !orderedIds.has(service.id))];
+      });
+      setRouteMessage(`Ruta optimizada por cercanía: ${ordered.length} puntos con coordenadas.`);
     },()=>setRouteMessage("No se pudo obtener tu ubicación para optimizar la ruta."),{enableHighAccuracy:true,timeout:10000});
   }
 
@@ -523,12 +539,16 @@ export function OperativePortal({
       </main>
     );
   return (
-    <main className="content">
-      <section className="welcome operative">
+    <main className="content worker-route">
+      {initialAction === "expense" ? (
+        <section className="welcome operative">
+          <h2>Gastos</h2>
+          <button type="button" className="primary" onClick={() => open("expense")}><Receipt size={19} /> Registrar gasto</button>
+        </section>
+      ) : <section className="welcome operative">
         <div>
-          <span className="live-dot">JORNADA DE HOY</span>
-          <h2>Hola, {session.user.user_metadata?.full_name || role}</h2>
-          <p>{services.length} servicios asignados desde hoy.</p>
+          <h2>Mi ruta</h2>
+          <p>{activeShift ? "Jornada en curso" : shift?.clock_out ? "Jornada cerrada" : "Jornada sin iniciar"}</p>
         </div>
         <button
           disabled={saving || Boolean(shift?.clock_out)}
@@ -542,7 +562,7 @@ export function OperativePortal({
               ? "Jornada finalizada"
               : "Iniciar jornada"}
         </button>
-      </section>
+      </section>}
       {error && (
         <div className="module-error">
           <WarningCircle size={20} />
@@ -556,36 +576,16 @@ export function OperativePortal({
         </div>
       )}
       {routeMessage&&<div className="module-success"><CheckCircle size={20}/>{routeMessage}</div>}
-      <section className="panel personal-hours-panel">
-        <div className="personal-hours-heading">
-          <div><span>Mi acumulado</span><h3>{workerPayPeriod.label}</h3></div>
-          {personalAttendanceSummary.pendingDays>0&&<b>{personalAttendanceSummary.pendingDays} salida{personalAttendanceSummary.pendingDays===1?"":"s"} pendiente{personalAttendanceSummary.pendingDays===1?"":"s"}</b>}
-        </div>
-        <div className="personal-hours-metrics">
-          <div><span>Horas reconocidas</span><strong>{personalHours}</strong><small>{personalAttendanceSummary.holidayMinutes>0?`Incluye ${Math.floor(personalAttendanceSummary.holidayMinutes/60)}h de feriados`:"Jornadas cerradas del período"}</small></div>
-          <div><span>Almuerzos acumulados</span><strong>{personalAttendanceSummary.lunches}</strong><small>Jornadas mayores de 10 horas</small></div>
-          <div><span>Jornadas cerradas</span><strong>{personalAttendanceSummary.days}</strong><small>Dentro del período de pago</small></div>
-          <div><span>Pago estimado</span><strong>S/ {personalAttendanceSummary.totalPay.toFixed(2)}</strong><small>Horas S/ {personalAttendanceSummary.basePay.toFixed(2)} · almuerzos S/ {personalAttendanceSummary.lunchPay.toFixed(2)}</small></div>
-        </div>
-        <p>El cálculo incluye las semanas del período hasta hoy. Las jornadas abiertas se incorporan al registrar la salida.</p>
-      </section>
-      {role === "Chofer" && <section className="operative-guide panel"><div><span>GUÍA RÁPIDA</span><h3>Cómo registrar tu jornada y servicios</h3></div><ol><li><strong>Inicio de jornada:</strong> registra el KM del tablero y tu ubicación.</li><li><strong>Por cada cliente:</strong> abre el servicio, registra KM inicial y selecciona En ruta.</li><li><strong>Al terminar:</strong> registra KM final y selecciona Completado.</li><li><strong>Peajes y gastos:</strong> súbelos con importe, cliente y comprobante.</li></ol><small>El KM del servicio permite calcular kilómetros y utilidad por cliente.</small></section>}
-      <section className="operative-grid">
+      {initialAction !== "expense" && <section className="operative-grid">
         <div className="schedule">
             <div className="section-heading">
             <div>
-              <span>AGENDA</span>
               <h3>Servicios asignados</h3>
             </div>
-            <span className="route-actions"><b>{services.length} servicios</b>{role==="Chofer"&&<button type="button" onClick={optimizeAssignedRoute}><NavigationArrow size={16}/>Optimizar ruta</button>}</span>
+            <span className="route-actions">{todayServices.length > 0 && <b>{todayServices.length} hoy</b>}{role === "Chofer" && routeStops.length > 1 && <button type="button" onClick={optimizeAssignedRoute}><NavigationArrow size={16}/>Optimizar ruta</button>}</span>
           </div>
-          {services.length === 0 ? (
-            <div className="empty-state">
-              <CalendarCheck size={32} />
-              No tienes servicios asignados.
-            </div>
-          ) : (
-            services.map((s, i) => (
+          {todayServices.length === 0 && <p className="worker-empty">No tienes servicios asignados para hoy.</p>}
+          {agenda.map((s, i) => (
               <article className={`service ${s.status === "Completado" ? "service-completed" : ""}`} key={s.id}>
                 <div className="timeline">
                   <strong>{s.scheduled_start?.slice(0, 5) || "—"}</strong>
@@ -633,11 +633,16 @@ export function OperativePortal({
                   </div>
                 </div>
               </article>
-            ))
-          )}
+            ))}
         </div>
         <aside className="quick-panel">
-          <article className="panel shift">
+          {onViewPay && <section className="panel personal-hours-panel">
+            <div className="personal-hours-heading">
+              <div><span>Pago estimado</span><h3>S/ {personalAttendanceSummary.totalPay.toFixed(2)}</h3><small>{workerPayPeriod.label}</small></div>
+              <button type="button" className="secondary" onClick={onViewPay}>Ver mi pago</button>
+            </div>
+          </section>}
+          {shift && <article className="panel shift">
             <span>MI JORNADA</span>
             <div className="shift-time">
               <Clock size={30} />
@@ -661,12 +666,11 @@ export function OperativePortal({
               </b>
             </div>
             {shift&&<button className="shift-correction" onClick={()=>open("attendance-correction")}><WarningCircle size={16}/>Reportar marcación incorrecta</button>}
-          </article>
+          </article>}
           <article className="panel">
             <div className="panel-title">
               <div>
-                <span>ACCESOS RÁPIDOS</span>
-                <h3>Registrar información</h3>
+                <h3>Accesos rápidos</h3>
               </div>
             </div>
             <div className="quick-actions">
@@ -689,14 +693,17 @@ export function OperativePortal({
             </div>
           </article>
         </aside>
-      </section>
+      </section>}
       {action && (
         <div className="modal-backdrop" onMouseDown={closeAction}>
           <section
-            className="action-modal"
+            className={action === "expense" || action === "fuel" ? "action-modal worker-expense-modal" : "action-modal"}
+            role="dialog"
+            aria-modal="true"
+            aria-label={action === "expense" || action === "fuel" ? "Registrar gasto" : "Acción de jornada"}
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <button className="modal-close" onClick={closeAction}>
+            <button type="button" className="modal-close" aria-label="Cerrar formulario" onClick={closeAction}>
               <X size={20} />
             </button>
             {action === "detail" && selected ? (
@@ -795,41 +802,6 @@ export function OperativePortal({
                 {(action === "fuel" || action === "expense") && (
                   <>
                     <label>
-                      Fecha del gasto
-                      <input
-                        type="date"
-                        required
-                        max={today}
-                        value={form.expense_date}
-                        onChange={(e) =>
-                          setForm({ ...form, expense_date: e.target.value })
-                        }
-                      />
-                      <small>Usa la fecha impresa en el comprobante.</small>
-                    </label>
-                    <label>
-                      Cliente
-                      <select
-                        required
-                        value={form.client_id}
-                        onInvalid={()=>setError("Selecciona el cliente antes de guardar el gasto.")}
-                        onChange={(e) =>
-                          setForm({ ...form, client_id: e.target.value })
-                        }
-                      >
-                        <option value="">Seleccionar cliente</option>
-                        {clients.map((client) => (
-                          <option key={client.id} value={client.id}>
-                            {client.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Unidad
-                      {vehicles.length>1?<select required value={form.vehicle_id} onChange={event=>setForm({...form,vehicle_id:event.target.value})}><option value="">Seleccionar unidad</option>{vehicles.map(vehicle=><option key={vehicle.id} value={vehicle.id}>{vehicle.name} · {vehicle.plate}</option>)}</select>:vehicles.length===1?<div className="assigned-unit"><Car size={18}/><strong>{vehicles[0].name} · {vehicles[0].plate}</strong><small>Unidad asignada por administración</small></div>:<div className="module-error">No tienes una unidad asignada. Comunícate con administración.</div>}
-                    </label>
-                    <label>
                       Tipo
                       <select
                         value={form.category}
@@ -849,29 +821,6 @@ export function OperativePortal({
                           <option key={v}>{v}</option>
                         ))}
                       </select>
-                    </label>
-                    <label>
-                      Concepto
-                      <input
-                        required
-                        placeholder={
-                          form.category === "Peaje"
-                            ? "Ej.: Peaje Lurín"
-                            : form.category === "Estacionamiento"
-                              ? "Ej.: Estacionamiento Centro Cívico"
-                              : form.category === "Mantenimiento"
-                                ? "Ej.: Lavada de van"
-                                : "Ej.: lugar o motivo del gasto"
-                        }
-                        value={form.concept}
-                        onChange={(e) =>
-                          setForm({ ...form, concept: e.target.value })
-                        }
-                      />
-                      <small>
-                        Describe brevemente el gasto: “Peaje Lurín”, “Lavada de
-                        van” o “Estacionamiento Centro Cívico”.
-                      </small>
                     </label>
                     <label>
                       Importe S/
@@ -915,6 +864,60 @@ export function OperativePortal({
                         proveedor.
                       </small>
                     </div>
+                    <label>
+                      Fecha del gasto
+                      <input
+                        type="date"
+                        required
+                        max={today}
+                        value={form.expense_date}
+                        onChange={(e) =>
+                          setForm({ ...form, expense_date: e.target.value })
+                        }
+                      />
+                      <small>Usa la fecha impresa en el comprobante.</small>
+                    </label>
+                    <label>
+                      Cliente
+                      <select
+                        required
+                        value={form.client_id}
+                        onInvalid={()=>setError("Selecciona el cliente antes de guardar el gasto.")}
+                        onChange={(e) =>
+                          setForm({ ...form, client_id: e.target.value })
+                        }
+                      >
+                        <option value="">Seleccionar cliente</option>
+                        {clients.map((client) => (
+                          <option key={client.id} value={client.id}>
+                            {client.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Unidad
+                      {vehicles.length>1?<select required value={form.vehicle_id} onChange={event=>setForm({...form,vehicle_id:event.target.value})}><option value="">Seleccionar unidad</option>{vehicles.map(vehicle=><option key={vehicle.id} value={vehicle.id}>{vehicle.name} · {vehicle.plate}</option>)}</select>:vehicles.length===1?<div className="assigned-unit"><Car size={18}/><strong>{vehicles[0].name} · {vehicles[0].plate}</strong><small>Unidad asignada por administración</small></div>:<div className="module-error">No tienes una unidad asignada. Comunícate con administración.</div>}
+                    </label>
+                    <label>
+                      Concepto
+                      <input
+                        required
+                        placeholder={
+                          form.category === "Peaje"
+                            ? "Ej.: Peaje Lurín"
+                            : form.category === "Estacionamiento"
+                              ? "Ej.: Estacionamiento Centro Cívico"
+                              : form.category === "Mantenimiento"
+                                ? "Ej.: Lavada de van"
+                                : "Ej.: lugar o motivo del gasto"
+                        }
+                        value={form.concept}
+                        onChange={(e) =>
+                          setForm({ ...form, concept: e.target.value })
+                        }
+                      />
+                    </label>
                   </>
                 )}
                 {action === "finding" && (

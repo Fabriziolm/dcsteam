@@ -153,14 +153,10 @@ export function TeamManagement() {
   const active = profiles.filter((profile) => profile.active);
 
   return (
-    <main className="content">
+    <main className="content admin-team">
       <section className="welcome">
         <div>
-          <span className="live-dot">CONTROL DE ACCESO</span>
           <h2>Equipo y usuarios</h2>
-          <p>
-            Aprueba cuentas nuevas y asigna el nivel de acceso correspondiente.
-          </p>
         </div>
         <button className="primary" disabled={loading} onClick={() => void loadProfiles()}>
           {loading?<SpinnerGap className="spin" size={19}/>:<Users size={19} />} {loading?"Actualizando…":"Actualizar"}
@@ -174,7 +170,9 @@ export function TeamManagement() {
       )}
       {message&&<div className="module-success"><CheckCircle size={20}/>{message}</div>}
       <section className="team-grid">
-        <article className="panel team-panel">
+        {!loading && pending.length === 0 ? (
+          <p className="panel worker-empty admin-team-status" role="status"><CheckCircle size={18} /> No hay cuentas pendientes.</p>
+        ) : <article className="panel team-panel">
           <div className="panel-title">
             <div>
               <span>SOLICITUDES</span>
@@ -185,10 +183,6 @@ export function TeamManagement() {
           {loading ? (
             <div className="empty-state">
               <SpinnerGap className="spin" size={28} /> Cargando usuarios…
-            </div>
-          ) : pending.length === 0 ? (
-            <div className="empty-state">
-              <CheckCircle size={30} /> No hay cuentas pendientes.
             </div>
           ) : (
             pending.map((profile) => (
@@ -219,7 +213,7 @@ export function TeamManagement() {
               </div>
             ))
           )}
-        </article>
+        </article>}
         <article className="panel team-panel">
           <div className="panel-title">
             <div>
@@ -263,10 +257,10 @@ export function TeamManagement() {
             </div>
           ))}
         </article>
-        <article className="panel team-panel inactive-team">
-          <div className="panel-title"><div><span>SIN ACCESO</span><h3>Usuarios desactivados</h3></div><b className="count-badge">{inactive.length}</b></div>
-          {inactive.length===0?<div className="empty-state"><CheckCircle size={30}/>No hay usuarios desactivados.</div>:inactive.map(profile=><div className="staff-row" key={profile.id}><UserCircle size={34} weight="duotone"/><div className="staff-identity"><strong>{profile.full_name||"Usuario DCS"}</strong><span>{profile.email} · {profile.role}</span></div><select value={roles[profile.id]??profile.role} onChange={event=>setRoles({...roles,[profile.id]:event.target.value})}>{assignableRoles.map(role=><option key={role}>{role}</option>)}</select>{(roles[profile.id]??profile.role)!=="Administrador"&&<VehicleAssignmentPicker vehicles={vehicles} selected={assignedVehicles[profile.id]||[]} onToggle={vehicleId=>toggleVehicle(profile.id,vehicleId)}/>}<button className="approve-button" disabled={workingId===profile.id} onClick={()=>void manage(profile,true)}>{workingId===profile.id?"Reactivando…":"Reactivar"}</button></div>)}
-        </article>
+        <details className="panel inactive-team admin-disclosure">
+          <summary>Usuarios desactivados <b>{inactive.length}</b></summary>
+          {inactive.length===0?<p className="worker-empty">No hay usuarios desactivados.</p>:inactive.map(profile=><div className="staff-row" key={profile.id}><UserCircle size={34} weight="duotone"/><div className="staff-identity"><strong>{profile.full_name||"Usuario DCS"}</strong><span>{profile.email} · {profile.role}</span></div><select value={roles[profile.id]??profile.role} onChange={event=>setRoles({...roles,[profile.id]:event.target.value})}>{assignableRoles.map(role=><option key={role}>{role}</option>)}</select>{(roles[profile.id]??profile.role)!=="Administrador"&&<VehicleAssignmentPicker vehicles={vehicles} selected={assignedVehicles[profile.id]||[]} onToggle={vehicleId=>toggleVehicle(profile.id,vehicleId)}/>}<button className="approve-button" disabled={workingId===profile.id} onClick={()=>void manage(profile,true)}>{workingId===profile.id?"Reactivando…":"Reactivar"}</button></div>)}
+        </details>
       </section>
     </main>
   );

@@ -15,6 +15,7 @@ import {
   CheckCircle,
   Clock,
   CurrencyDollar,
+  DotsThree,
   Gauge,
   GasPump,
   House,
@@ -23,7 +24,6 @@ import {
   ListChecks,
   MapPin,
   MagnifyingGlass,
-  NavigationArrow,
   Receipt,
   Question,
   ShieldCheck,
@@ -58,7 +58,7 @@ import { AttendanceManagement } from "./attendance-management";
 import { GpsLive } from "./gps-live";
 import { PwaInstall } from "./pwa-install";
 import { FuelReport } from "./fuel-report";
-import { AdminGrowthFindingsObjectives, AdminWeeklyOperations, AdminWeeklyReports, DailyDeliveryRegister, WorkerDailyClientMetrics, WorkerWeeklyServiceSummary } from "./admin-weekly-reports";
+import { MonthlyReports, DailyDeliveryRegister, WorkerDailyClientMetrics, WorkerWeeklyServiceSummary } from "./admin-weekly-reports";
 import { ReportingYearPicker, ReportingYearProvider } from "./reporting-year";
 import { StaffAlertReceiver, StaffAlertsManagement } from "./staff-alerts";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
@@ -149,23 +149,51 @@ function Sidebar({
         ["Mis horas", Clock],
         ["Incidencias", WarningCircle],
       ];
-  const visibleItems = items;
+  const primaryViews = ["Resumen", "Operaciones", "Facturación", "Caja y gastos"];
+  const moreViews = owner ? items.filter(([label]) => !primaryViews.includes(label as string)) : [];
   return (
-    <aside className="sidebar">
+    <aside className={owner ? "sidebar admin-sidebar" : "sidebar worker-sidebar"}>
       <Brand />
-      <nav>
+      <nav aria-label="Navegación principal">
         <span className="nav-label">MENÚ PRINCIPAL</span>
-        {visibleItems.map(([label, Icon]) => (
+        {items.map(([label, Icon]) => (
           <button
             key={label as string}
-            className={view === label ? "active" : ""}
+            className={[
+              owner && !primaryViews.includes(label as string) ? "admin-secondary-view" : "",
+              view === label ? "active" : "",
+            ].join(" ")}
+            aria-current={view === label ? "page" : undefined}
             onClick={() => setView(label as string)}
           >
             <Icon size={20} weight={view === label ? "fill" : "regular"} />
-            {label as string}
+            {label === "Caja y gastos" ? <><span className="admin-full-label">Caja y gastos</span><span className="admin-short-label">Caja</span></> :
+              label === "Registro de entregas diario" ? "Entregas" : label as string}
           </button>
         ))}
+        {owner && <button
+          type="button"
+          className={primaryViews.includes(view) ? "admin-more-button" : "admin-more-button active"}
+          popoverTarget="admin-more-views"
+          aria-label="Más módulos"
+        ><DotsThree size={20} weight="bold" />Más</button>}
       </nav>
+      {owner && <div id="admin-more-views" popover="auto" className="admin-more-views">
+        <div className="admin-more-heading">
+          <strong>Más módulos</strong>
+          <button type="button" popoverTarget="admin-more-views" popoverTargetAction="hide" aria-label="Cerrar módulos"><X size={18} /></button>
+        </div>
+        <ul aria-label="Módulos adicionales">
+          {moreViews.map(([label, Icon]) => (
+            <li key={label as string}>
+              <button type="button" aria-current={view === label ? "page" : undefined}
+                popoverTarget="admin-more-views" popoverTargetAction="hide" onClick={() => setView(label as string)}>
+                <Icon size={20} weight={view === label ? "fill" : "regular"} />{label as string}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>}
       <div className="sidebar-bottom">
         <div className="support">
           <ShieldCheck size={22} />
@@ -964,9 +992,7 @@ function OnboardingGuide({role,onNavigate,onFinish}:{role:Role;onNavigate:(view:
   return <div className="guide-backdrop"><section className="guide-card" role="dialog" aria-modal="true" aria-labelledby="guide-title"><button className="guide-close" onClick={onFinish} aria-label="Omitir guía"><X size={19}/></button><div className="guide-progress"><span style={{width:`${((index+1)/steps.length)*100}%`}}/></div><small>PASO {index+1} DE {steps.length} · {role.toUpperCase()}</small><i><Question size={30} weight="duotone"/></i><h2 id="guide-title">{step.title}</h2><p>{step.description}</p><div className="guide-actions"><button onClick={onFinish}>Omitir</button>{index>0&&<button onClick={()=>setIndex(current=>current-1)}>Anterior</button>}<button className="primary" onClick={()=>index===steps.length-1?onFinish():setIndex(current=>current+1)}>{index===steps.length-1?"Comenzar":"Siguiente"}<ArrowRight size={17}/></button></div></section></div>;
 }
 
-function DriverRouteAlert({onNavigate,onClose}:{onNavigate:(view:string)=>void;onClose:()=>void}){
-  return <div className="guide-backdrop route-alert-backdrop"><section className="guide-card route-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="route-alert-title"><i><NavigationArrow size={34} weight="duotone"/></i><small>AVISO OPERATIVO · MAÑANA 03 SEP</small><h2 id="route-alert-title">Tienes una ruta DAR programada</h2><p>Antes de salir revisa los 13 puntos en tu ruta. La unidad sale de Alfa Gemelos 170, carga en el almacén DAR de Villa El Salvador y luego inicia las entregas.</p><div className="route-alert-checks"><span><CheckCircle size={16}/>DFSK BYG761</span><span><CheckCircle size={16}/>Auxiliar: Nicolas</span><span><CheckCircle size={16}/>13 destinos con dirección y coordenadas</span></div><p className="form-help">En GPS pulsa “Optimizar por cercanía”, verifica los pines y abre la ruta en Google Maps.</p><div className="guide-actions"><button onClick={onClose}>Cerrar aviso</button><button className="primary" onClick={()=>{onNavigate("Mi ruta");onClose();}}>Ir a mi ruta <ArrowRight size={17}/></button></div></section></div>;
-}
+
 
 function Dashboard({ session }: { session: Session }) {
   const role = roleFromSession(session);
@@ -979,7 +1005,6 @@ function Dashboard({ session }: { session: Session }) {
   const [alertRecord, setAlertRecord] = useState<AlertRecord>();
   const [consultDeliveries, setConsultDeliveries] = useState(false);
   const [showGuide,setShowGuide]=useState(false);
-  const [showRouteAlert,setShowRouteAlert]=useState(false);
   const guideKey=`dcs_guide_v1_${session.user.id}_${role}`;
   const navigateView=useCallback((next:string,replace=false,record?:AlertRecord)=>{
     if(!allowedViews.includes(next))return;
@@ -993,9 +1018,12 @@ function Dashboard({ session }: { session: Session }) {
     const restore=(event:PopStateEvent)=>{setAlertRecord(event.state?.dcsAlert);setConsultDeliveries(false);const previous=event.state?.dcsView;const next=allowedViews.includes(previous)?previous:(localStorage.getItem(viewKey)||defaultView);setView(allowedViews.includes(next)?next:defaultView);localStorage.setItem(viewKey,allowedViews.includes(next)?next:defaultView)};
     window.addEventListener("popstate",restore);return()=>window.removeEventListener("popstate",restore);
   },[allowedViews,defaultView,viewKey]);
-  useEffect(()=>{setShowGuide(localStorage.getItem(guideKey)!=="completed")},[guideKey]);
-  useEffect(()=>{if(role!=="Chofer")return;const key=`dcs_driver_route_alert_${session.user.id}_${new Date().toISOString().slice(0,10)}`;setShowRouteAlert(localStorage.getItem(key)!=="completed")},[role,session.user.id]);
-  const closeRouteAlert=()=>{const key=`dcs_driver_route_alert_${session.user.id}_${new Date().toISOString().slice(0,10)}`;localStorage.setItem(key,"completed");setShowRouteAlert(false)};
+  useEffect(() => {
+    if (owner) setShowGuide(localStorage.getItem(guideKey) !== "completed");
+  }, [guideKey, owner]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view]);
   const finishGuide=()=>{localStorage.setItem(guideKey,"completed");setShowGuide(false)};
   const signOut = () => {
     if (!window.confirm("¿Deseas cerrar tu sesión?")) return;
@@ -1009,7 +1037,11 @@ function Dashboard({ session }: { session: Session }) {
   };
   const content =
     view === "Registro de entregas diario" ? (
-      <DailyDeliveryRegister administrator={owner} />
+      <><DailyDeliveryRegister administrator={owner} />{!owner && <section className="content worker-delivery-summary">
+        <details className="panel worker-disclosure"><summary>Resumen de servicios asignados</summary>
+          <WorkerWeeklyServiceSummary /><WorkerDailyClientMetrics />
+        </details>
+      </section>}</>
     ) : owner && view === "Equipo" ? (
       <TeamManagement />
     ) : owner && view === "Marcaciones" ? (
@@ -1025,7 +1057,7 @@ function Dashboard({ session }: { session: Session }) {
     ) : view === "Incidencias" ? (
       <FindingsManagement key={alertRecord?.id || "findings"} canManage={operationsManager} alertId={alertRecord?.kind === "finding" ? alertRecord.id : undefined} />
     ) : !operationsManager && view === "Mis horas" ? (
-      <><WorkerWeeklyServiceSummary/><WorkerDailyClientMetrics/><HoursManagement role={role as "Chofer" | "Auxiliar"} userId={session.user.id} /></>
+      <HoursManagement role={role as "Chofer" | "Auxiliar"} userId={session.user.id} />
     ) : !operationsManager && view === "Gastos" ? (
       <OperativePortal
         role={role as "Chofer" | "Auxiliar"}
@@ -1037,13 +1069,13 @@ function Dashboard({ session }: { session: Session }) {
     ) : owner && view === "Caja y gastos" ? (
       <ExpensesManagement key={alertRecord?.id || "expenses"} alert={alertRecord} />
     ) : owner && view === "Reportes mensuales" ? (
-      <><AdminGrowthFindingsObjectives/><AdminWeeklyOperations/><AdminWeeklyReports /></>
+      <MonthlyReports />
     ) : owner && view === "Flota" ? (
       <FleetManagement />
     ) : owner ? (
     <><LiveOwnerDashboard onNavigate={navigateView} onOpenRecord={openAlertRecord} /><FuelReport /></>
     ) : (
-      <OperativePortal role={role as "Chofer" | "Auxiliar"} session={session} />
+      <OperativePortal role={role as "Chofer" | "Auxiliar"} session={session} onViewPay={() => navigateView("Mis horas")} />
     );
   return (
     <ReportingYearProvider><div className="app-shell">
@@ -1058,10 +1090,9 @@ function Dashboard({ session }: { session: Session }) {
           onSignOut={signOut}
         />
         {content}
+        {!owner && <StaffAlertReceiver session={session} role={role as "Chofer" | "Auxiliar"} />}
       </div>
       {showGuide&&<OnboardingGuide role={role} onNavigate={(next)=>navigateView(next,true)} onFinish={finishGuide}/>}
-      {showRouteAlert&&role==="Chofer"&&<DriverRouteAlert onNavigate={navigateView} onClose={closeRouteAlert}/>}
-      {!owner&&<StaffAlertReceiver session={session} role={role as "Chofer" | "Auxiliar"}/>}
     </div></ReportingYearProvider>
   );
 }

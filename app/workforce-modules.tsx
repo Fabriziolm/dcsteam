@@ -217,8 +217,8 @@ export function FindingsManagement({
             <SpinnerGap className="spin" size={28} />
           </div>
         ) : rows.length === 0 ? (
-          <div className="empty-state">
-            <CheckCircle size={30} />
+          <div className={canManage ? "empty-state" : "worker-empty"}>
+            <CheckCircle size={18} />
             No hay incidencias registradas.
           </div>
         ) : (
@@ -332,7 +332,7 @@ export function HoursManagement({role,userId}:{role:"Chofer"|"Auxiliar";userId:s
         <div>
           <span className="live-dot">CONTROL DE JORNADA</span>
           <h2>Mis horas</h2>
-          <p>Historial de ingresos, salidas y horas acumuladas.</p>
+          <p>Pago estimado y marcaciones del período.</p>
         </div>
       </section>
       {error && (
@@ -349,9 +349,12 @@ export function HoursManagement({role,userId}:{role:"Chofer"|"Auxiliar";userId:s
       }}>{workerPayPeriods(today).map(period => <option value={period.start} key={period.start}>{period.label}</option>)}</select></label></section>
       {!loading && !error && <section className="panel weekly-pay-detail">
         <div className="panel-title">
-          <div><span>ESTIMACIÓN SEMANAL</span><h3>{workerPayPeriod.label}</h3></div>
-          <b className="status blue-status">Referencial</b>
+          <div aria-live="polite"><span>Pago estimado</span><h3>S/ {weekly.totalPay.toFixed(2)}</h3><small>{workerPayPeriod.label} · {selectedWeeks.length} de {workerPayWeeks.length} semanas</small></div>
+          {weekly.pendingDays > 0 && <b className="status amber-status">{weekly.pendingDays} {weekly.pendingDays === 1 ? "salida pendiente" : "salidas pendientes"}</b>}
         </div>
+      </section>}
+      {!loading && !error && <details className="panel weekly-pay-detail worker-disclosure">
+        <summary>Desglose del pago por semana</summary>
         <p className="report-description">Marca las semanas que quieras sumar. Se incluyen las jornadas cerradas hasta hoy.</p>
         <div className="week-options">
           {workerPayWeeks.map(week => {
@@ -368,7 +371,6 @@ export function HoursManagement({role,userId}:{role:"Chofer"|"Auxiliar";userId:s
           <div><span>Horas reconocidas</span><strong>{Math.floor(weekly.recognizedMinutes / 60)}h {weekly.recognizedMinutes % 60}m</strong></div>
           <div><span>Pago por horas</span><strong>S/ {weekly.basePay.toFixed(2)}</strong><small>S/ {formatHourlyRate(weekly.rate)} por hora</small></div>
           <div><span>Almuerzos reconocidos</span><strong>{weekly.lunches} · S/ {weekly.lunchPay.toFixed(2)}</strong></div>
-          <div><span>Total estimado · {selectedWeeks.length} de {workerPayWeeks.length} semanas</span><strong>S/ {weekly.totalPay.toFixed(2)}</strong></div>
           <div><span>Horas extra</span><strong>{Math.floor(weekly.extraMinutes / 60)}h {weekly.extraMinutes % 60}m</strong></div>
           <div><span>Horas de feriados</span><strong>{Math.floor(weekly.holidayMinutes / 60)}h {weekly.holidayMinutes % 60}m</strong></div>
         </div>
@@ -385,7 +387,7 @@ export function HoursManagement({role,userId}:{role:"Chofer"|"Auxiliar";userId:s
             </tr>)}</tbody>
           </table></div>
         </details>}
-      </section>}
+      </details>}
       {historyError && <div className="module-error"><WarningCircle size={20} />{historyError}</div>}
       <section className="panel data-panel">
         <div className="panel-title"><div><span>HISTÓRICO IMPORTADO</span><h3>Horas semanales desde marzo</h3></div><b className="status green-status">Google Sheets</b></div>

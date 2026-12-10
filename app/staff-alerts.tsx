@@ -285,11 +285,11 @@ export function StaffAlertReceiver({ session, role }: { session: Session; role: 
   return (
     <>
       {activationVisible && (
-        <aside className="staff-alert-activation" role="status">
+        <aside className="staff-alert-activation worker-alert-activation" aria-label="Avisos del despacho">
           <BellRinging size={22} weight="duotone" />
-          <div><strong>Activa los avisos del despacho</strong><span>Recibe sonido, vibración y mensajes de administración.</span></div>
+          <strong>Avisos del despacho</strong>
           <button onClick={() => void enableAlerts()}>Activar</button>
-          <button className="dismiss" aria-label="Cerrar" onClick={() => setActivationVisible(false)}><X size={16} /></button>
+          <button className="dismiss" aria-label="Ocultar invitación de avisos" onClick={() => setActivationVisible(false)}><X size={16} /></button>
         </aside>
       )}
       {current && (
