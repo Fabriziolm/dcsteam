@@ -45,12 +45,31 @@ type Attendance = {
 type Holiday = { holiday_date: string; credited_hours: number };
 type DateRange = { start: string; end: string };
 
+export type PayAdjustment = { user_id: string; minutes: number };
+
+export function formatPayMinutes(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(" ") || "0 min";
+}
+
+const mealAmount = 20;
+
+export function getClosedShift(row: Attendance) {
+  if (!row.clock_in || !row.clock_out) return null;
+  const minutes = Math.max(0, Math.round(
+    (Date.parse(row.clock_out) - Date.parse(row.clock_in)) / 60000,
+  ) - Number(row.break_minutes || 0));
+  return { minutes, lunch: minutes > 10 * 60, dinner: minutes > 12 * 60 };
+}
+
 export function summarizeWorkerPay(
   rows: Attendance[],
   holidays: Holiday[],
   role: "Chofer" | "Auxiliar",
   weeks: readonly DateRange[],
   through: string,
+  adjustmentMinutes = 0,
 ) {
   const includesDate = (date: string) =>
     date <= through && weeks.some(({ start, end }) => date >= start && date <= end);
@@ -58,21 +77,21 @@ export function summarizeWorkerPay(
   let ordinaryMinutes = 0;
   let extraMinutes = 0;
   let lunches = 0;
+  let dinners = 0;
   let days = 0;
   let pendingDays = 0;
 
   for (const row of rows) {
     if (!includesDate(row.work_date) || !row.clock_in) continue;
-    if (!row.clock_out) {
+    const shift = getClosedShift(row);
+    if (!shift) {
       pendingDays++;
       continue;
     }
-    const minutes = Math.max(0, Math.round(
-      (Date.parse(row.clock_out) - Date.parse(row.clock_in)) / 60000,
-    ) - Number(row.break_minutes || 0));
-    ordinaryMinutes += Math.min(minutes, 480);
-    extraMinutes += Math.max(0, minutes - 480);
-    if (minutes > 600) lunches++;
+    ordinaryMinutes += Math.min(shift.minutes, 480);
+    extraMinutes += Math.max(0, shift.minutes - 480);
+    if (shift.lunch) lunches++;
+    if (shift.dinner) dinners++;
     workedDates.add(row.work_date);
     days++;
   }
@@ -83,11 +102,16 @@ export function summarizeWorkerPay(
       && !workedDates.has(holiday_date))
     .reduce((sum, holiday) => sum + Number(holiday.credited_hours) * 60, 0);
   const rate = role === "Chofer" ? 10.41 : 1500 / 24 / 8;
-  const recognizedMinutes = ordinaryMinutes + extraMinutes + holidayMinutes;
+  // A period correction is paid once, outside the shift and meal calculations.
+  const recognizedMinutes = ordinaryMinutes + extraMinutes + holidayMinutes + adjustmentMinutes;
+  const adjustmentPay = adjustmentMinutes / 60 * rate;
   const basePay = recognizedMinutes / 60 * rate;
-  const lunchPay = lunches * 20;
+  const lunchPay = lunches * mealAmount;
+  const dinnerPay = dinners * mealAmount;
   return {
     rate, recognizedMinutes, ordinaryMinutes, extraMinutes, holidayMinutes,
-    days, pendingDays, lunches, basePay, lunchPay, totalPay: basePay + lunchPay,
+    adjustmentMinutes, adjustmentPay,
+    days, pendingDays, lunches, dinners, basePay, lunchPay, dinnerPay,
+    totalPay: basePay + lunchPay + dinnerPay,
   };
 }

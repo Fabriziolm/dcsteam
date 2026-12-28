@@ -10,6 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { getClosedShift } from "../lib/worker-pay-period";
 import { useReportingYear, yearRange } from "./reporting-year";
 
 type AttendanceEntry = {
@@ -48,25 +49,18 @@ type AttendanceStatus = {
   closedDays: number;
   projectedDays: number;
   pendingDays: number;
-  actualMinutes: number;
   totalMinutes: number;
   lunches: number;
-  projectedLunches: number;
+  dinners: number;
 };
 
 const formatMinutes = (minutes: number) =>
   `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 
-const lunchStatusForEntry = (row: AttendanceEntry) => {
-  if (!row.clock_in || !row.clock_out) return { earned: null };
-  const end = new Date(row.clock_out);
-  const minutes = Math.max(
-    0,
-    Math.round((end.getTime() - new Date(row.clock_in).getTime()) / 60000) -
-      Number(row.break_minutes || 0),
-  );
-  return { earned: minutes > 600 };
-};
+function MealStatus({ earned }: { earned?: boolean }) {
+  if (earned == null) return <b className="meal-status meal-pending">Pendiente</b>;
+  return <b className={`meal-status ${earned ? "meal-earned" : "meal-not-earned"}`}>{earned ? "Sí" : "No"}</b>;
+}
 
 export function AttendanceManagement() {
   const { year } = useReportingYear();
@@ -214,33 +208,25 @@ export function AttendanceManagement() {
         closedDays: 0,
         projectedDays: 0,
         pendingDays: 0,
-        actualMinutes: 0,
         totalMinutes: 0,
         lunches: 0,
-        projectedLunches: 0,
+        dinners: 0,
       };
       if (!row.clock_in) {
         current.pendingDays += 1;
         grouped.set(row.user_id, current);
         return;
       }
-      const start = new Date(row.clock_in);
-      const projected = !row.clock_out;
-      if (projected) {
+      const shift = getClosedShift(row);
+      if (!shift) {
         current.projectedDays += 1;
         grouped.set(row.user_id, current);
         return;
       }
-      const end = new Date(row.clock_out!);
-      const minutes = Math.max(
-        0,
-        Math.round((end.getTime() - start.getTime()) / 60000) -
-          Number(row.break_minutes || 0),
-      );
       current.closedDays += 1;
-      current.actualMinutes += minutes;
-      current.totalMinutes += minutes;
-      current.lunches += minutes > 600 ? 1 : 0;
+      current.totalMinutes += shift.minutes;
+      if (shift.lunch) current.lunches++;
+      if (shift.dinner) current.dinners++;
       grouped.set(row.user_id, current);
     });
     return [...grouped.values()].sort((a, b) =>
@@ -278,7 +264,7 @@ export function AttendanceManagement() {
         </div>
         <div className="table-scroll">
           <table className="data-table attendance-status-table">
-            <thead><tr><th>Trabajador</th><th>Jornadas cerradas</th><th>Horas acumuladas</th><th>Almuerzos</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Trabajador</th><th>Jornadas cerradas</th><th>Horas acumuladas</th><th>Almuerzos</th><th>Cenas</th><th>Estado</th></tr></thead>
             <tbody>
               {attendanceStatus.map((row) => (
                 <tr key={row.userId}>
@@ -286,14 +272,15 @@ export function AttendanceManagement() {
                   <td>{row.closedDays}{row.projectedDays > 0 && <small> · {row.projectedDays} abierta{row.projectedDays === 1 ? "" : "s"}</small>}</td>
                   <td><strong>{formatMinutes(row.totalMinutes)}</strong></td>
                   <td>{row.lunches}</td>
+                  <td>{row.dinners}</td>
                   <td><b className={`table-status ${row.projectedDays || row.pendingDays ? "attendance-status-pending" : ""}`}>{row.pendingDays ? `${row.pendingDays} sin entrada` : row.projectedDays ? `${row.projectedDays} salida pendiente` : "Completo"}</b></td>
                 </tr>
               ))}
-              {attendanceStatus.length === 0 && <tr><td colSpan={5}>No hay marcaciones en el período seleccionado.</td></tr>}
+              {attendanceStatus.length === 0 && <tr><td colSpan={6}>No hay marcaciones en el período seleccionado.</td></tr>}
             </tbody>
           </table>
         </div>
-        <p className="attendance-report-note">Este control muestra horas netas y almuerzos de las jornadas cerradas en las fechas elegidas. Las jornadas abiertas se muestran como pendientes. Consulta el importe y los feriados reconocidos en Pago por semanas.</p>
+        <p className="attendance-report-note">Las jornadas cerradas generan un almuerzo al superar 10 horas netas y una cena adicional al superar 12. Las jornadas abiertas figuran como pendientes. Consulta los importes y feriados en Pago por semanas.</p>
       </section>
 
       {corrections.length > 0 && (
@@ -317,20 +304,22 @@ export function AttendanceManagement() {
         {loading ? <div className="empty-state"><SpinnerGap className="spin" size={28} />Cargando marcaciones…</div> : (
           <div className="table-scroll">
             <table className="data-table attendance-table">
-              <thead><tr><th>Fecha</th><th>Trabajador</th><th>Entrada</th><th>Evidencia entrada</th><th>Salida</th><th>Evidencia salida</th><th>Almuerzo</th><th>Estado</th></tr></thead>
+              <thead><tr><th>Fecha</th><th>Trabajador</th><th>Entrada</th><th>Evidencia entrada</th><th>Salida</th><th>Evidencia salida</th><th>Almuerzo</th><th>Cena</th><th>Estado</th></tr></thead>
               <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id}>
+                {rows.map((row) => {
+                  const shift = getClosedShift(row);
+                  return <tr key={row.id}>
                     <td>{row.work_date}</td>
                     <td><strong>{people[row.user_id] || "Usuario DCS"}</strong></td>
                     <td>{row.clock_in ? new Date(row.clock_in).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }) : "—"}{row.clock_in_lat != null && row.clock_in_lng != null && <a className="map-link" href={mapLink(row.clock_in_lat, row.clock_in_lng)} target="_blank" rel="noopener noreferrer"><MapPin size={14} />Mapa · ±{Math.round(row.clock_in_accuracy || 0)} m</a>}</td>
                     <td>{row.clock_in_photo ? <button className="receipt-link" disabled={openingPhoto === row.clock_in_photo} onClick={() => void openPhoto(row.clock_in_photo!)}><Camera size={14} /> {openingPhoto === row.clock_in_photo ? "Abriendo…" : "Ver foto"}</button> : "—"}</td>
                     <td>{row.clock_out ? new Date(row.clock_out).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }) : "—"}{row.clock_out_lat != null && row.clock_out_lng != null && <a className="map-link" href={mapLink(row.clock_out_lat, row.clock_out_lng)} target="_blank" rel="noopener noreferrer"><MapPin size={14} />Mapa · ±{Math.round(row.clock_out_accuracy || 0)} m</a>}</td>
                     <td>{row.clock_out_photo ? <button className="receipt-link" disabled={openingPhoto === row.clock_out_photo} onClick={() => void openPhoto(row.clock_out_photo!)}><Camera size={14} /> {openingPhoto === row.clock_out_photo ? "Abriendo…" : "Ver foto"}</button> : "—"}</td>
-                    <td>{lunchStatusForEntry(row).earned == null ? <><b className="lunch-status lunch-pending">Pendiente</b></> : <b className={`lunch-status ${lunchStatusForEntry(row).earned ? "lunch-earned" : "lunch-not-earned"}`}>{lunchStatusForEntry(row).earned ? "Sí" : "No"}</b>}</td>
+                    <td><MealStatus earned={shift?.lunch} /></td>
+                    <td><MealStatus earned={shift?.dinner} /></td>
                     <td><b className="table-status">{row.status}</b></td>
-                  </tr>
-                ))}
+                  </tr>;
+                })}
               </tbody>
             </table>
           </div>

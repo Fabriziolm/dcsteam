@@ -118,6 +118,7 @@ export function OperativePortal({
     clock_out: string | null;
   } | null>(null);
   const [attendanceHistory,setAttendanceHistory]=useState<PersonalAttendance[]>([]);
+  const [adjustmentMinutes, setAdjustmentMinutes] = useState<number | null>(null);
   const [holidays,setHolidays]=useState<Holiday[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -153,7 +154,7 @@ export function OperativePortal({
     if (!supabase) return;
     setLoading(true);
     setError("");
-    const [serviceResult, shiftResult, clientResult, vehicleResult, attendanceResult, holidayResult] =
+    const [serviceResult, shiftResult, clientResult, vehicleResult, attendanceResult, holidayResult, adjustmentResult] =
       await Promise.all([
         supabase
           .from("services")
@@ -195,7 +196,16 @@ export function OperativePortal({
           .eq("active",true)
           .gte("holiday_date",workerPayPeriod.start)
           .lte("holiday_date",workerPayPeriod.end),
+        supabase.from("pay_period_adjustments").select("minutes")
+          .eq("user_id", session.user.id).eq("period_start", workerPayPeriod.start).maybeSingle(),
       ]);
+    if (attendanceResult.error || holidayResult.error || adjustmentResult.error) {
+      setAdjustmentMinutes(null);
+    } else {
+      setAttendanceHistory((attendanceResult.data || []) as PersonalAttendance[]);
+      setHolidays((holidayResult.data || []) as Holiday[]);
+      setAdjustmentMinutes(adjustmentResult.data?.minutes ?? 0);
+    }
     if (
       serviceResult.error ||
       shiftResult.error ||
@@ -217,8 +227,6 @@ export function OperativePortal({
       const availableServices = (serviceResult.data || []) as unknown as Service[];
       setServices(availableServices);
       setShift(shiftResult.data);
-      setAttendanceHistory((attendanceResult.data||[]) as PersonalAttendance[]);
-      setHolidays((holidayResult.data||[]) as Holiday[]);
       const allowedClients = (clientResult.data || []).filter((client) =>
         expenseClientNames.some(
           (name) => normalizeName(name) === normalizeName(client.name),
@@ -314,8 +322,8 @@ export function OperativePortal({
   );
   const hours = `${String(Math.floor(elapsed / 3600000)).padStart(2, "0")}:${String(Math.floor(elapsed / 60000) % 60).padStart(2, "0")}`;
   const personalAttendanceSummary = useMemo(
-    () => summarizeWorkerPay(attendanceHistory, holidays, role, workerPayPeriod.weeks, payDate),
-    [attendanceHistory, holidays, role, workerPayPeriod, payDate],
+    () => summarizeWorkerPay(attendanceHistory, holidays, role, workerPayPeriod.weeks, payDate, adjustmentMinutes ?? 0),
+    [attendanceHistory, holidays, role, workerPayPeriod, payDate, adjustmentMinutes],
   );
 
   function currentPosition() {
@@ -638,7 +646,12 @@ export function OperativePortal({
         <aside className="quick-panel">
           {onViewPay && <section className="panel personal-hours-panel">
             <div className="personal-hours-heading">
-              <div><span>Pago estimado</span><h3>S/ {personalAttendanceSummary.totalPay.toFixed(2)}</h3><small>{workerPayPeriod.label}</small></div>
+              <div>
+                <span>Pago estimado</span>
+                <h3>{adjustmentMinutes == null ? "No disponible" : `S/ ${personalAttendanceSummary.totalPay.toFixed(2)}`}</h3>
+                <small>{workerPayPeriod.label}</small>
+                {personalAttendanceSummary.adjustmentMinutes > 0 && <small>Incluye S/ {personalAttendanceSummary.adjustmentPay.toFixed(2)} de corrección</small>}
+              </div>
               <button type="button" className="secondary" onClick={onViewPay}>Ver mi pago</button>
             </div>
           </section>}
