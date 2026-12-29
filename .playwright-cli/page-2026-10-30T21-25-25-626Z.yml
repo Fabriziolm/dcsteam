@@ -1,0 +1,183 @@
+- generic [ref=f7e1]:
+  - iframe [aria-hidden] [ref=f7e2]
+  - generic [ref=f7e3]:
+    - banner [ref=f7e5]:
+      - generic [ref=f7e6]:
+        - link "Google Apps Script" [ref=f7e13] [cursor=pointer]:
+          - /url: /home
+          - generic [ref=f7e15]: Apps Script
+        - generic [ref=f7e16]:
+          - generic [ref=f7e19]:
+            - button "Cambiar nombre" [ref=f7e224] [cursor=pointer]: DCS Sync
+            - generic [aria-hidden] [ref=f7e227]: cloud_done
+          - generic [ref=f7e38]:
+            - button [ref=f7e232] [cursor=pointer]:
+              - generic [ref=f7e235]:
+                - text: Implementar
+                - generic [aria-hidden] [ref=f7e236]: 
+            - button "Compartir este proyecto con otros usuarios" [ref=f7e240] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f7e241]: person_add
+            - button "Asistencia" [ref=f7e243] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f7e246]: help_outline
+        - generic [ref=f7e45]:
+          - button "Apps de Google" [ref=f7e49] [cursor=pointer]
+          - 'button "Cuenta de Google: DCS SERVICIOS GENERALES (dcsserviciosgenerales@gmail.com)" [ref=f7e55] [cursor=pointer]'
+    - generic [ref=f7e248]:
+      - navigation "Páginas del proyecto de Apps Script" [ref=f7e250]:
+        - link "Descripción general" [ref=f7e251] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e253]: info_outline
+        - link "Editor" [ref=f7e255] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e257]: code
+        - link "Historial del proyecto" [ref=f7e259] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e261]: history
+        - link "Activadores" [ref=f7e263] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e265]: alarm
+        - link "Ejecuciones" [ref=f7e267] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e269]: playlist_play
+        - link "Configuración del proyecto" [ref=f7e271] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e273]: settings
+      - generic [ref=f7e275]:
+        - heading "Editor" [level=1] [ref=f7e276]
+        - generic [ref=f7e277]:
+          - generic [ref=f7e279]:
+            - generic [ref=f7e280]:
+              - heading "Archivos" [level=2] [ref=f7e281]
+              - generic [ref=f7e283]:
+                - button "Ordenar archivos alfabéticamente" [disabled] [ref=f7e285]:
+                  - generic [aria-hidden] [ref=f7e288]: sort_by_alpha
+                - button "Agregar un archivo" [ref=f7e290] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f7e293]: add
+            - listbox "Archivos del proyecto" [ref=f7e295]:
+              - option "Código.gs" [ref=f7e296] [cursor=pointer]:
+                - button [ref=f7e298]:
+                  - button "Menú de operaciones de archivo de Código.gs." [ref=f7e299]:
+                    - generic [aria-hidden] [ref=f7e302]: 
+            - generic [ref=f7e303]:
+              - heading "Bibliotecas" [level=2] [ref=f7e304]
+              - button "Agregar una biblioteca" [ref=f7e307] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f7e310]: add
+            - generic [ref=f7e311]:
+              - heading "Servicios" [level=2] [ref=f7e312]
+              - button "Agregar un servicio" [ref=f7e315] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f7e318]: add
+          - separator "Cambiar el tamaño de los paneles" [ref=f7e319]
+          - generic [ref=f7e325]:
+            - region [ref=f7e326]:
+              - generic [ref=f7e327]:
+                - generic [ref=f7e328]:
+                  - generic [ref=f7e331]:
+                    - button "Deshacer edición de código" [disabled]:
+                      - generic [aria-hidden]: undo
+                  - generic [ref=f7e334]:
+                    - button "Rehacer edición de código" [disabled]:
+                      - generic [aria-hidden]: redo
+                - generic [ref=f7e338]:
+                  - button "Guardar proyecto en Drive" [disabled]
+                - generic [ref=f7e339]:
+                  - button "Ejecutar la función seleccionada" [ref=f7e343]:
+                    - generic [aria-hidden] [ref=f7e346]: play_arrow
+                    - generic [ref=f7e347]: Ejecutar
+                  - button "Depurar la función seleccionada" [ref=f7e351]:
+                    - generic [ref=f7e357]: Depurar
+                  - listbox "Seleccionar función para ejecutarla" [ref=f7e360] [cursor=pointer]:
+                    - option "syncDcs" [selected] [ref=f7e361]
+                - button "Abrir el panel del registro de ejecución" [ref=f7e366]:
+                  - generic [ref=f7e369]: Registro de ejecución
+            - generic [ref=f7e371]:
+              - main [ref=f7e375]:
+                - generic [ref=f7e376]: .
+                - generic [ref=f7e378]:
+                  - iframe [ref=f7e379]
+                  - code [ref=f7e381]:
+                    - generic [ref=f7e382]:
+                      - generic [aria-hidden] [ref=f7e385]:
+                        - generic [ref=f7e386]:
+                          - generic [ref=f7e388] [cursor=pointer]: 
+                          - generic [ref=f7e389]: "1"
+                        - generic [ref=f7e390]: "2"
+                        - generic [ref=f7e392]: "3"
+                        - generic [ref=f7e394]: "4"
+                        - generic [ref=f7e396]: "5"
+                        - generic [ref=f7e398]: "6"
+                        - generic [ref=f7e400]:
+                          - generic [ref=f7e401] [cursor=pointer]: 
+                          - generic [ref=f7e402]: "7"
+                        - generic [ref=f7e403]: "8"
+                        - generic [ref=f7e405]: "9"
+                        - generic [ref=f7e407]: "10"
+                        - generic [ref=f7e409]: "11"
+                        - generic [ref=f7e411]: "12"
+                        - generic [ref=f7e413]: "13"
+                        - generic [ref=f7e416]: "14"
+                        - generic [ref=f7e418]: "15"
+                        - generic [ref=f7e421]: "16"
+                        - generic [ref=f7e425]: "17"
+                        - generic [ref=f7e427]: "18"
+                        - generic [ref=f7e429]: "19"
+                        - generic [ref=f7e431]: "20"
+                        - generic [ref=f7e433]: "21"
+                        - generic [ref=f7e435]: "22"
+                        - generic [ref=f7e437]:
+                          - generic [ref=f7e438] [cursor=pointer]: 
+                          - generic [ref=f7e439]: "23"
+                        - generic [ref=f7e440]: "24"
+                        - generic [ref=f7e443]: "25"
+                        - generic [ref=f7e445]: "26"
+                        - generic [ref=f7e451]: "27"
+                        - generic [ref=f7e453]:
+                          - generic [ref=f7e454] [cursor=pointer]: 
+                          - generic [ref=f7e455]: "28"
+                        - generic [ref=f7e456]: "29"
+                        - generic [ref=f7e459]: "30"
+                        - generic [ref=f7e461]: "31"
+                      - generic [aria-hidden] [ref=f7e548]:
+                        - generic [ref=f7e549]: "const SOURCES={"
+                        - generic [ref=f7e551]: transport:"1D70tEINHJqtVKTfTtYZ1cF6YVfDvC8WuVSfKP2I7X88",
+                        - generic [ref=f7e553]: invoices:"1fh1b7QU8RHAYf7Y1Wf0Q5_wHk-hKMI5y-I_mtqrpxj8",
+                        - generic [ref=f7e555]: cash:"1OjUHwECw7PqN6MOv8LKlsDuFrJZF5fhx_MQFNIoGyTQ"
+                        - generic [ref=f7e557]: "};"
+                        - generic [ref=f7e560]: "function syncDcs(){"
+                        - generic [ref=f7e562]: const lock=LockService.getScriptLock();
+                        - generic [ref=f7e564]: if(!lock.tryLock(1000))return;
+                        - generic [ref=f7e566]: "try{"
+                        - generic [ref=f7e568]: const props=PropertiesService.getScriptProperties();
+                        - generic [ref=f7e570]: const url=props.getProperty("SYNC_URL"),secret=props.getProperty("SYNC_SECRET");
+                        - generic [ref=f7e572]: if(!url||!secret)throw new Error("Configura SYNC_URL y SYNC_SECRET en Propiedades
+                        - generic [ref=f7e574]: del script.");
+                        - generic [ref=f7e576]: const cashData=readCashData();
+                        - generic [ref=f7e578]: "const payload={services:readServices(),invoices:readInvoices(),cash:cashData."
+                        - generic [ref=f7e580]: "movements,cashBalances:cashData.balances};"
+                        - generic [ref=f7e582]: "const response=UrlFetchApp.fetch(url,{method:\"post\",contentType:\"application/json\","
+                        - generic [ref=f7e584]: "headers:{\"x-sync-secret\":secret},payload:JSON.stringify(payload),"
+                        - generic [ref=f7e586]: "muteHttpExceptions:true});"
+                        - generic [ref=f7e588]: if(response.getResponseCode()>=300)throw new Error(response.getContentText());
+                        - generic [ref=f7e590]: console.log(response.getContentText());
+                        - generic [ref=f7e592]: props.setProperty("LAST_SYNC_AT",new Date().toISOString());
+                        - generic [ref=f7e594]: "}finally{lock.releaseLock()}"
+                        - generic [ref=f7e596]: "}"
+                        - generic [ref=f7e599]: "function readServices(){"
+                        - generic [ref=f7e601]: const sh=SpreadsheetApp.openById(SOURCES.transport).getSheetByName("Registro
+                        - generic [ref=f7e603]: Entregas");
+                        - generic [ref=f7e605]: const values=sh.getRange(2,1,Math.max(0,sh.getLastRow()-1),21).getValues();
+                        - generic [ref=f7e607]: "return values.map((r,i)=>({sourceKey:`transport:${i+2}`,date:isoDate(r[0]),"
+                        - generic [ref=f7e609]: client:text(r[2]),invoiced:/^si$/i.test(text(r[3])),merchandise:text(r[4]),
+                        - generic [ref=f7e611]: driver:text(r[5]),driverStart:isoTime(r[6]),driverEnd:isoTime(r[7]),assistant:text(r
+                        - generic [ref=f7e613]: "[9]),vehicle:text(r[13]),plate:text(r[14]),notes:text(r[15]),kmStart:num(r[16]),"
+                        - generic [ref=f7e615]: "kmEnd:num(r[17]),gasoline:num(r[19]),glp:num(r[20])})).filter(r=>r.date&&r.client);"
+                        - generic [ref=f7e617]: "}"
+                        - generic [ref=f7e619]: "function readInvoices(){"
+                        - generic [ref=f7e621]: const sh=SpreadsheetApp.openById(SOURCES.invoices).getSheetByName("FACTURAS X
+                        - generic [ref=f7e623]: COBRAR");
+                        - generic [ref=f7e625]: const values=sh.getRange(2,2,Math.max(0,sh.getLastRow()-1),12).getValues();
+                        - generic [ref=f7e627]: "return values.map((r,i)=>{const raw=text(r[9]).toUpperCase();return"
+                        - generic [ref=f7e629]: "{sourceKey:`invoice:${i+2}`,issueDate:isoDate(r[0]),number:text(r[1]),"
+                        - generic [ref=f7e631]: paymentDate:isoDate(r[10]),client:text(r[3]),ruc:text(r[4]),withoutTax:num(r[5]),
+                        - generic [ref=f7e633]: withTax:num(r[6]),withholding:num(r[7]),paid:num(r[8]),status:raw.includes
+                      - textbox "Editor content;Press Alt+F1 for Accessibility Options." [active] [ref=f7e638]: "const SOURCES={ transport:\"1D70tEINHJqtVKTfTtYZ1cF6YVfDvC8WuVSfKP2I7X88\", invoices:\"1fh1b7QU8RHAYf7Y1Wf0Q5_wHk-hKMI5y-I_mtqrpxj8\", cash:\"1OjUHwECw7PqN6MOv8LKlsDuFrJZF5fhx_MQFNIoGyTQ\" }; function syncDcs(){ const lock=LockService.getScriptLock(); if(!lock.tryLock(1000))return; try{"
+              - tooltip [aria-hidden] [ref=f7e639]: Cerrar registro de ejecución
+  - generic [ref=f7e640]: DCS Sync - Editor del proyecto - Apps Script
+  - generic [ref=f7e641]:
+    - alert
+    - alert
+    - complementary
+    - complementary

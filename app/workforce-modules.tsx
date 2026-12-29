@@ -1,6 +1,8 @@
 "use client";
 
 import { refreshAlertRecords, useAlertRecordFocus } from "./alert-record";
+import type { AttendanceSelection } from "./attendance-management";
+import { PendingAttendanceCorrections } from "./pending-attendance-corrections";
 
 import {
   ArrowsClockwise,
@@ -364,6 +366,7 @@ export function HoursManagement({role,userId}:{role:"Chofer"|"Auxiliar";userId:s
           <small>Ya está incluido en el pago estimado. Se suma una sola vez al período y no modifica tus marcaciones ni tus comidas.</small>
         </div>}
       </section>}
+      <PendingAttendanceCorrections userId={userId} today={today} />
       {!loading && !error && <details className="panel weekly-pay-detail worker-disclosure">
         <summary>Desglose del pago por semana</summary>
         <p className="report-description">Marca las semanas que quieras sumar. Se incluyen las jornadas cerradas hasta hoy.{weekly.adjustmentMinutes > 0 && " El adicional del período se mantiene al cambiar la selección."}</p>
@@ -493,7 +496,7 @@ function LegacyAdminWorkHoursReport(){
   return <section className="panel admin-hours-report"><div className="panel-title"><div><span>REPORTE DE HORAS Y SUELDO</span><h3>Cálculo semanal del personal</h3></div><b className="status blue-status">Hasta 4 semanas</b></div>{error&&<div className="module-error"><WarningCircle size={20}/>{error}</div>}<div className="admin-hours-controls"><label>Trabajador<select value={worker} onChange={event=>setWorker(event.target.value)}>{workers.map(id=><option value={id} key={id}>{people[id]||hours.find(row=>row.user_id===id)?.worker_label||"Trabajador"}</option>)}</select></label><label>Cargo<select value={role} onChange={event=>setRole(event.target.value as "Chofer"|"Auxiliar")}><option>Chofer</option><option>Auxiliar</option></select></label></div><div className="report-summary"><div><span>Horas seleccionadas</span><strong>{Math.floor(minutes/60)}h {minutes%60}m</strong></div><div><span>Pago base · S/ {formatHourlyRate(rate)}/h</span><strong>S/ {basePay.toFixed(2)}</strong></div><div><span>{lunchCount} almuerzos</span><strong>S/ {lunchPay.toFixed(2)}</strong></div><div><span>Total calculado</span><strong>S/ {totalPay.toFixed(2)}</strong></div></div><div className="week-options admin-week-options">{workerHours.map(row=>{const checked=selected.includes(row.id);return <label className={checked?"selected":""} key={row.id}><input type="checkbox" checked={checked} disabled={!checked&&selected.length>=4} onChange={()=>toggle(row.id)}/><span>Semana del {new Date(`${row.week_start}T12:00:00`).toLocaleDateString("es-PE",{day:"2-digit",month:"short",year:"numeric"})}</span><strong>{Math.floor(row.worked_minutes/60)}h {row.worked_minutes%60}m</strong>{checked&&<span className="lunch-count">Almuerzos <input type="number" min="0" max="6" value={lunches[row.id]||0} onClick={event=>event.stopPropagation()} onChange={event=>setLunches(current=>({...current,[row.id]:Math.min(6,Math.max(0,Number(event.target.value)||0))}))}/></span>}</label>})}</div></section>
 }
 
-export function AdminWorkHoursReport() {
+export function AdminWorkHoursReport({ onViewAttendance }: { onViewAttendance: (selection: AttendanceSelection) => void }) {
   const today = limaDate();
   const [periodStart, setPeriodStart] = useState(() => getWorkerPayPeriod(today).start);
   const period = useMemo(() => getWorkerPayPeriod(periodStart), [periodStart]);
@@ -538,6 +541,9 @@ export function AdminWorkHoursReport() {
     <div className="admin-hours-controls"><label>Período de pago<select value={periodStart} onChange={event => { setLoading(true); setPeriodStart(event.target.value); }}>
       {workerPayPeriods(today).map(item => <option key={item.start} value={item.start}>{item.label}</option>)}
     </select></label></div>
+    {["2026-11-30", "2027-01-04"].includes(period.start) && <p className="report-description">
+      Los días 2 y 3 de enero quedan fuera de estos cortes. Si hay marcaciones en esas fechas, revísalas antes de liquidar.
+    </p>}
     {loading ? <p>Cargando marcaciones…</p> : error ? <p className="module-error">{error}</p> : <>
       {payroll.length ? <div className="individual-pay-grid">
         {payroll.map(row => <article className="individual-pay" key={row.person.id}>
@@ -548,7 +554,7 @@ export function AdminWorkHoursReport() {
           {row.adjustmentMinutes > 0 && <small>Incluye {formatPayMinutes(row.adjustmentMinutes)} de corrección (+ S/ {row.adjustmentPay.toFixed(2)})</small>}
           <small>{row.lunches} almuerzo{row.lunches === 1 ? "" : "s"} (S/ {row.lunchPay.toFixed(2)})</small>
           <small>{row.dinners} cena{row.dinners === 1 ? "" : "s"} (S/ {row.dinnerPay.toFixed(2)})</small>
-          {row.pendingDays > 0 && <small>{row.pendingDays} salida{row.pendingDays === 1 ? "" : "s"} pendiente{row.pendingDays === 1 ? "" : "s"}</small>}
+          {row.pendingDays > 0 && <button type="button" className="secondary" onClick={() => onViewAttendance({ userId: row.person.id, name: row.person.full_name || row.person.email || "Trabajador", start: period.start, end: period.end < today ? period.end : today })}>Ver {row.pendingDays} salida{row.pendingDays === 1 ? "" : "s"} pendiente{row.pendingDays === 1 ? "" : "s"}</button>}
         </article>)}
       </div> : <p>No hay trabajadores para mostrar en este período.</p>}
     </>}

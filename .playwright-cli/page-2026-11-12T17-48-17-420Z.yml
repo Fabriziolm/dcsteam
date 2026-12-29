@@ -1,0 +1,184 @@
+- generic [active] [ref=f7e1]:
+  - iframe [aria-hidden] [ref=f7e2]
+  - generic [ref=f7e3]:
+    - banner [ref=f7e5]:
+      - generic [ref=f7e6]:
+        - link "Google Apps Script" [ref=f7e3882] [cursor=pointer]:
+          - /url: /home
+          - generic [ref=f7e15]: Apps Script
+        - generic [ref=f7e16]:
+          - generic [ref=f7e19]:
+            - button "Cambiar nombre" [ref=f7e3883] [cursor=pointer]: DCS Sync
+            - generic [aria-hidden] [ref=f7e227]: cloud_done
+          - generic [ref=f7e38]:
+            - button [ref=f7e3884] [cursor=pointer]:
+              - generic [ref=f7e235]:
+                - text: Implementar
+                - generic [aria-hidden] [ref=f7e236]: 
+            - button "Compartir este proyecto con otros usuarios" [ref=f7e3885] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f7e241]: person_add
+            - button "Asistencia" [ref=f7e3887] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f7e3890]: help_outline
+        - generic [ref=f7e45]:
+          - button "Apps de Google" [ref=f7e3891] [cursor=pointer]
+          - 'button "Cuenta de Google: DCS SERVICIOS GENERALES (dcsserviciosgenerales@gmail.com)" [ref=f7e3892] [cursor=pointer]'
+    - generic [ref=f7e3894]:
+      - navigation "Páginas del proyecto de Apps Script" [ref=f7e3896]:
+        - link "Descripción general" [ref=f7e3897] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3899]: info_outline
+        - link "Editor" [ref=f7e3901] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3903]: code
+        - link "Historial del proyecto" [ref=f7e3905] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3907]: history
+        - link "Activadores" [ref=f7e3909] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3911]: alarm
+        - link "Ejecuciones" [ref=f7e3913] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3915]: playlist_play
+        - link "Configuración del proyecto" [ref=f7e3917] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3919]: settings
+      - generic [ref=f7e3921]:
+        - heading "Editor" [level=1] [ref=f7e3922]
+        - generic [ref=f7e3923]:
+          - generic [ref=f7e3925]:
+            - generic [ref=f7e3926]:
+              - heading "Archivos" [level=2] [ref=f7e3927]
+              - generic [ref=f7e3929]:
+                - button "Ordenar archivos alfabéticamente" [disabled] [ref=f7e3931]:
+                  - generic [aria-hidden] [ref=f7e3934]: sort_by_alpha
+                - button "Agregar un archivo" [ref=f7e3936] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f7e3939]: add
+            - listbox "Archivos del proyecto" [ref=f7e3941]:
+              - option "Código.gs" [ref=f7e3942] [cursor=pointer]:
+                - button [ref=f7e3944]:
+                  - button "Menú de operaciones de archivo de Código.gs." [ref=f7e3945]:
+                    - generic [aria-hidden] [ref=f7e3948]: 
+            - generic [ref=f7e3949]:
+              - heading "Bibliotecas" [level=2] [ref=f7e3950]
+              - button "Agregar una biblioteca" [ref=f7e3953] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f7e3956]: add
+            - generic [ref=f7e3957]:
+              - heading "Servicios" [level=2] [ref=f7e3958]
+              - button "Agregar un servicio" [ref=f7e3961] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f7e3964]: add
+          - separator "Cambiar el tamaño de los paneles" [ref=f7e3965]
+          - generic [ref=f7e3971]:
+            - region [ref=f7e3972]:
+              - generic [ref=f7e3973]:
+                - generic [ref=f7e3974]:
+                  - button "Deshacer edición de código" [ref=f7e4283]:
+                    - generic [aria-hidden] [ref=f7e4286]: undo
+                  - generic [ref=f7e3980]:
+                    - button "Rehacer edición de código" [disabled]:
+                      - generic [aria-hidden]: redo
+                - generic [ref=f7e3984]:
+                  - button "Guardar proyecto en Drive" [disabled]
+                - generic [ref=f7e4796]:
+                  - generic [ref=f7e4799]:
+                    - button "Ejecutar la función seleccionada" [disabled]:
+                      - generic [aria-hidden]: play_arrow
+                      - generic: Ejecutar
+                  - generic [ref=f7e4807]:
+                    - button "Depurar la función seleccionada" [disabled]:
+                      - generic: Depurar
+                  - listbox "Seleccionar función para ejecutarla" [disabled] [ref=f7e4817]:
+                    - option "syncDcs" [disabled] [selected] [ref=f7e4818]
+                  - button "Detener la ejecución" [ref=f7e4826]:
+                    - generic [aria-hidden] [ref=f7e4829]: stop
+                    - generic [ref=f7e4830]: Detener
+                - button "Cerrar el panel del registro de ejecución" [ref=f7e4831]:
+                  - generic [ref=f7e4015]: Registro de ejecución
+            - generic [ref=f7e4017]:
+              - main [ref=f7e4021]:
+                - generic [ref=f7e4022]: .
+                - generic [ref=f7e4024]:
+                  - iframe [ref=f7e4025]
+                  - code [ref=f7e4027]:
+                    - generic [ref=f7e4028]:
+                      - generic [aria-hidden] [ref=f7e4031]:
+                        - generic [ref=f7e4565]:
+                          - generic [ref=f7e4566] [cursor=pointer]: 
+                          - generic [ref=f7e4567]: "38"
+                        - generic [ref=f7e4568]: "39"
+                        - generic [ref=f7e4570]: "40"
+                        - generic [ref=f7e4572]: "41"
+                        - generic [ref=f7e4574]: "42"
+                        - generic [ref=f7e4576]: "43"
+                        - generic [ref=f7e4579]: "44"
+                        - generic [ref=f7e4581]: "45"
+                        - generic [ref=f7e4583]: "46"
+                        - generic [ref=f7e4586]: "47"
+                        - generic [ref=f7e4589]: "48"
+                        - generic [ref=f7e4591]: "49"
+                        - generic [ref=f7e4593]: "50"
+                        - generic [ref=f7e4595]: "51"
+                        - generic [ref=f7e4597]: "52"
+                        - generic [ref=f7e4600]: "53"
+                        - generic [ref=f7e4603]: "54"
+                        - generic [ref=f7e4606]: "55"
+                      - generic [aria-hidden] [ref=f7e4190]:
+                        - generic [ref=f7e4712]: "values.forEach((r,i)=>{"
+                        - generic [ref=f7e4714]: const row=i+5,concept=text(r[0]),date=isoDate(r[1]);
+                        - generic [ref=f7e4716]: if(date)lastDate=date;
+                        - generic [ref=f7e4718]: const income=num(r[2]),expense=num(r[3]),balance=num(r[4]);
+                        - generic [ref=f7e4720]: const isSummary=/\b(TOTAL|CIERRE|CUADRE)\b/i.test(concept);
+                        - generic [ref=f7e4722]: "if(isSummary&&balance!=null&&lastDate)balances.push({sourceKey:`cash-balance:$"
+                        - generic [ref=f7e4724]: "{row}`,date:lastDate,label:concept||`Cierre fila ${row}`,balance});"
+                        - generic [ref=f7e4726]: if(isSummary)return;
+                        - generic [ref=f7e4728]: "const base={sourceKey:`cash:${row}`,concept,date};"
+                        - generic [ref=f7e4730]: "if(income>0)movements.push({...base,sourceKey:`${base.sourceKey}:income`,"
+                        - generic [ref=f7e4732]: "type:\"Ingreso\",amount:income});"
+                        - generic [ref=f7e4734]: "if(expense>0)movements.push({...base,sourceKey:`${base.sourceKey}:expense`,"
+                        - generic [ref=f7e4736]: "type:\"Egreso\",amount:expense});"
+                        - generic [ref=f7e4738]: "});"
+                        - generic [ref=f7e4740]: "return{movements:movements.filter(r=>r.date&&r.amount>0),balances};"
+                        - generic [ref=f7e4742]: "}"
+                        - generic [ref=f7e4744]: "function text(v){return v==null?\"\":String(v).trim()}"
+                        - generic [ref=f7e4746]: "function num(v){if(v===\"\"||v==null)return null;const n=Number(String(v).replace(/"
+                        - generic [ref=f7e4748]: "[^0-9.-]/g,\"\"));return isNaN(n)?null:n}"
+                        - generic [ref=f7e4750]: "function isoDate(v){if(!(v instanceof Date)||isNaN(v))return \"\";return Utilities."
+                        - generic [ref=f7e4752]: "formatDate(v,\"America/Lima\",\"yyyy-MM-dd\")}"
+                        - generic [ref=f7e4754]: "function isoTime(v){if(!(v instanceof Date)||isNaN(v))return null;return Utilities."
+                        - generic [ref=f7e4756]: "formatDate(v,\"America/Lima\",\"HH:mm:ss\")}"
+                        - generic [ref=f7e4758]: "function category(v){const s=v.toLowerCase();if(s.includes(\"gasolina\"))"
+                        - generic [ref=f7e4760]: return"Gasolina";if(/\bgas\b|glp/.test(s))return"GLP";if(s.includes("peaje"))
+                      - textbox "Editor content;Press Alt+F1 for Accessibility Options." [ref=f7e4277]: "response;lastError=new Error('HTTP '+code+': '+response.getContentText());console.error('DCS Sync intento '+attempt+'/'+maxAttempts+': '+lastError.message);}catch(error){lastError=error;console.error('DCS Sync intento '+attempt+'/'+maxAttempts+': '+(error&&error.stack||error));}if(attempt<maxAttempts)Utilities.sleep(2000*Math.pow(2,attempt-1));}throw lastError;}"
+                      - generic:
+                        - dialog [aria-hidden] [ref=f7e4547]:
+                          - text: 
+                          - generic [ref=f7e4548]:
+                            - generic [ref=f7e4549]:
+                              - textbox [disabled] [ref=f7e4552]:
+                                - /placeholder: Find
+                                - text: "const response=UrlFetchApp.fetch(url,{"
+                              - generic [ref=f7e4553]:
+                                - checkbox [disabled] [ref=f7e4554] [cursor=pointer]: 
+                                - checkbox [disabled] [ref=f7e4555] [cursor=pointer]: 
+                                - checkbox [disabled] [ref=f7e4556] [cursor=pointer]: 
+                            - generic [ref=f7e4557]:
+                              - generic [ref=f7e4558]: 1 of 1
+                              - button [disabled] [ref=f7e4559]: 
+                              - button [disabled] [ref=f7e4560]: 
+                              - checkbox [disabled] [ref=f7e4561] [cursor=pointer]: 
+                          - button [disabled] [ref=f7e4562]: 
+                          - text:   
+                        - text:   
+              - separator "Cambiar el tamaño de los paneles" [ref=f7e4833]
+              - generic [ref=f7e4834]:
+                - complementary [ref=f7e4836]:
+                  - generic [ref=f7e4837]: Registro de ejecución
+                  - generic [ref=f7e4840]:
+                    - list "Registros" [ref=f7e4843]:
+                      - listitem "Registro 1. 12:48:16 p.m.. Aviso. Se inició la ejecución." [ref=f7e4844]:
+                        - generic [ref=f7e4845]: 12:48:16 p.m.
+                        - generic [ref=f7e4846]: Aviso
+                        - generic [ref=f7e4847]: Se inició la ejecución
+                    - generic [ref=f7e4848]: Cargando...
+                - generic:
+                  - button "Cerrar el panel de registros de ejecución" [ref=f7e4879] [cursor=pointer]:
+                    - generic [aria-hidden] [ref=f7e4880]: close
+                  - tooltip [aria-hidden] [ref=f7e4278]: Cerrar registro de ejecución
+  - generic [ref=f7e641]:
+    - alert [ref=f7e4564]: "const response=UrlFetchApp.fetch(url,{method:\"post\",contentType:\"application/json\",headers:{\"x-sync-secret\":secret},payload:JSON.stringify(payload),muteHttpExceptions:true});, 1 of 1 found for 'const response=UrlFetchApp.fetch(url,{', at 16:3"
+    - alert
+    - complementary
+    - complementary

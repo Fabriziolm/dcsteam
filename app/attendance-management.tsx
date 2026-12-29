@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { getClosedShift } from "../lib/worker-pay-period";
+import { getClosedShift, limaDate } from "../lib/worker-pay-period";
 import { useReportingYear, yearRange } from "./reporting-year";
 
 type AttendanceEntry = {
@@ -62,10 +62,15 @@ function MealStatus({ earned }: { earned?: boolean }) {
   return <b className={`meal-status ${earned ? "meal-earned" : "meal-not-earned"}`}>{earned ? "Sí" : "No"}</b>;
 }
 
-export function AttendanceManagement() {
+export type AttendanceSelection = { userId: string; name: string; start: string; end: string };
+
+export function AttendanceManagement({ selection, onClearSelection }: {
+  selection?: AttendanceSelection;
+  onClearSelection?: () => void;
+} = {}) {
   const { year } = useReportingYear();
   const range = yearRange(year);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = limaDate();
   const [rows, setRows] = useState<AttendanceEntry[]>([]);
   const [people, setPeople] = useState<Record<string, string>>({});
   const [corrections, setCorrections] = useState<AttendanceCorrection[]>([]);
@@ -73,8 +78,8 @@ export function AttendanceManagement() {
   const [openingPhoto, setOpeningPhoto] = useState("");
   const [reviewingCorrection, setReviewingCorrection] = useState("");
   const [report, setReport] = useState({
-    start: `${year}-09-28`,
-    end: today,
+    start: selection?.start ?? range.start,
+    end: selection?.end ?? (today < range.end ? today : range.end),
   });
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -83,14 +88,15 @@ export function AttendanceManagement() {
     if (!supabase) return;
     setLoading(true);
     setError("");
-    const [entries, profiles, requests] = await Promise.all([
-      supabase
+    const entriesQuery = supabase
         .from("time_entries")
         .select("id,user_id,work_date,clock_in,clock_out,break_minutes,status,clock_in_lat,clock_in_lng,clock_in_accuracy,clock_in_photo,clock_out_lat,clock_out_lng,clock_out_accuracy,clock_out_photo")
-        .gte("work_date", range.start)
-        .lte("work_date", range.end)
+        .gte("work_date", selection?.start ?? range.start)
+        .lte("work_date", selection?.end ?? range.end)
         .order("work_date", { ascending: false })
-        .limit(2000),
+        .limit(2000);
+    const [entries, profiles, requests] = await Promise.all([
+      selection ? entriesQuery.eq("user_id", selection.userId) : entriesQuery,
       supabase.from("profiles").select("id,full_name,email"),
       supabase
         .from("attendance_correction_requests")
@@ -121,7 +127,7 @@ export function AttendanceManagement() {
       setCorrections((requests.data || []) as AttendanceCorrection[]);
     }
     setLoading(false);
-  }, [range.end, range.start]);
+  }, [range.end, range.start, selection]);
 
   useEffect(() => {
     void load();
@@ -197,6 +203,7 @@ export function AttendanceManagement() {
     setReviewingCorrection("");
   }
 
+  const visibleCorrections = selection ? corrections.filter(request => rows.some(row => row.id === request.time_entry_id)) : corrections;
   const attendanceStatus = useMemo(() => {
     const relevant = rows.filter(
       (row) => row.work_date >= report.start && row.work_date <= report.end,
@@ -254,6 +261,7 @@ export function AttendanceManagement() {
       {error && <div className="module-error"><WarningCircle size={20} />{error}</div>}
       {message && <div className="module-success"><CheckCircle size={20} />{message}</div>}
 
+      {selection && <section className="panel"><strong>{selection.name}</strong><p>{selection.start} al {selection.end}</p><button className="secondary" onClick={onClearSelection}>Quitar filtro de pago</button></section>}
       <section className="panel attendance-status-panel">
         <div className="panel-title">
           <div><h3>Control de asistencia por fechas</h3></div>
@@ -283,10 +291,10 @@ export function AttendanceManagement() {
         <p className="attendance-report-note">Las jornadas cerradas generan un almuerzo al superar 10 horas netas y una cena adicional al superar 12. Las jornadas abiertas figuran como pendientes. Consulta los importes y feriados en Pago por semanas.</p>
       </section>
 
-      {corrections.length > 0 && (
+      {visibleCorrections.length > 0 && (
         <section className="panel correction-panel">
-          <div className="panel-title"><div><span>CORRECCIONES SOLICITADAS</span><h3>{corrections.length} pendientes de revisión</h3></div></div>
-          {corrections.map((request) => (
+          <div className="panel-title"><div><span>CORRECCIONES SOLICITADAS</span><h3>{visibleCorrections.length} pendientes de revisión</h3></div></div>
+          {visibleCorrections.map((request) => (
             <article className="correction-row" key={request.id}>
               <div>
                 <strong>{people[request.user_id] || "Usuario DCS"} · {request.correction_type}</strong>

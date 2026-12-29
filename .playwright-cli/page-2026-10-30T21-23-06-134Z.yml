@@ -1,0 +1,128 @@
+- generic [ref=f16e1]:
+  - iframe [aria-hidden] [ref=f16e2]
+  - generic [ref=f16e3]:
+    - banner [ref=f16e5]:
+      - generic [ref=f16e6]:
+        - generic [ref=f16e7]:
+          - button "Menú principal" [expanded] [ref=f16e8] [cursor=pointer]
+          - link "Google Apps Script" [ref=f16e13] [cursor=pointer]:
+            - /url: /home
+            - generic [ref=f16e15]: Apps Script
+        - generic [ref=f16e16]:
+          - search [ref=f16e23]:
+            - generic [ref=f16e29]:
+              - textbox [disabled] [aria-hidden] [ref=f16e30]
+              - combobox "Buscar" [ref=f16e31]: DCS Sync
+            - button "Borrar búsqueda" [ref=f16e179] [cursor=pointer]
+            - button "Búsqueda" [ref=f16e32] [cursor=pointer]
+          - button "Asistencia" [ref=f16e184] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f16e187]: help_outline
+        - generic [ref=f16e44]:
+          - generic [ref=f16e45]:
+            - button "Aplicaciones de Google" [ref=f16e49] [cursor=pointer]
+            - 'button "Cuenta de Google: Fabrizio Lozada M. (teoria.usmp@gmail.com), Suscripción de Google" [expanded] [ref=f16e55] [cursor=pointer]'
+          - iframe [active] [ref=f16e325]:
+            - dialog "Cuenta y configuración" [ref=f19e6]:
+              - generic:
+                - button "Cerrar" [ref=f19e7] [cursor=pointer]
+                - tooltip [aria-hidden] [ref=f19e10]: Cerrar
+              - generic [ref=f19e11]:
+                - generic [aria-hidden]:
+                  - generic: teoria.usmp@gmail.com
+                - generic [ref=f19e13]:
+                  - generic [ref=f19e16]:
+                    - generic [ref=f19e18]:
+                      - link "Redirigir a la página Información personal (se abre en una pestaña nueva)" [ref=f19e20] [cursor=pointer]:
+                        - /url: https://myaccount.google.com/personal-info?utm_source=OGB&utm_medium=act&hl=es&authuser=0
+                        - generic [ref=f19e21]:
+                          - img "Imagen de perfil" [ref=f19e23]
+                          - tooltip [aria-hidden] [ref=f19e32]: Redirigir a la página Información personal (se abre en una pestaña nueva)
+                      - button "Fabrizio Lozada M. teoria.usmp@gmail.com Cuenta de IA Plus Ocultar lista de cuentas" [expanded] [ref=f19e33] [cursor=pointer]:
+                        - generic [ref=f19e34]:
+                          - generic [ref=f19e35]: Fabrizio Lozada M.
+                          - generic [ref=f19e36]: teoria.usmp@gmail.com
+                          - generic [ref=f19e38]: Plus
+                    - generic [ref=f19e42]:
+                      - link "Añadir otra cuenta (se abre en una pestaña nueva)" [active] [ref=f19e44] [cursor=pointer]:
+                        - /url: https://accounts.google.com/AddSession?continue=https%3A%2F%2Fscript.google.com%2Fhome%2Fsearch%3Fq%3DDCS%2520Sync&ec=GAlAiwM&rip=1&hl=es&authuser=0
+                        - generic [ref=f19e45]: Añadir otra cuenta
+                      - link "Cerrar sesión" [ref=f19e55] [cursor=pointer]:
+                        - /url: https://accounts.google.com/Logout?ec=GAdAiwM&hl=es&authuser=0
+                  - link "Gestionar tu cuenta de Google (se abre en una pestaña nueva)" [ref=f19e68] [cursor=pointer]:
+                    - /url: https://myaccount.google.com/?hl=es&authuser=0&utm_source=OGB&utm_medium=act&gar=WzBd&sl=true
+                    - generic [ref=f19e69]:
+                      - img "Logotipo de Google" [ref=f19e72]
+                      - generic [ref=f19e73]: Gestionar tu cuenta de Google
+                  - link "Pásate a Google AI Pro (se abre en una pestaña nueva)" [ref=f19e83] [cursor=pointer]:
+                    - /url: https://one.google.com/ai?utm_medium=web&utm_campaign=account_menu_ai_upgrade_card&sc=OgIIBw&authuser=0&hl=es
+                    - generic [ref=f19e84]:
+                      - generic [aria-hidden] [ref=f19e87]: spark
+                      - generic [ref=f19e88]: Pásate a Google AI Pro
+                  - generic [ref=f19e92]:
+                    - link "Política de Privacidad (se abre en una pestaña nueva)" [ref=f19e96] [cursor=pointer]:
+                      - /url: https://policies.google.com/privacy?hl=es&authuser=0
+                      - text: Política de Privacidad
+                    - generic [ref=f19e99]:
+                      - text: ●
+                      - link "Términos del Servicio (se abre en una pestaña nueva)" [ref=f19e100] [cursor=pointer]:
+                        - /url: https://policies.google.com/terms?hl=es&authuser=0
+                        - text: Términos del Servicio
+      - navigation [ref=f16e59]:
+        - menu [ref=f16e60]:
+          - generic [ref=f16e62]:
+            - button "Nuevo proyecto" [ref=f16e64] [cursor=pointer]
+            - generic [ref=f16e188]:
+              - menuitem [ref=f16e189]:
+                - button "Proyectos destacados" [ref=f16e190] [cursor=pointer]:
+                  - generic [ref=f16e193]:
+                    - generic [aria-hidden] [ref=f16e194]: star_outline
+                    - generic [ref=f16e195]: Proyectos destacados
+              - menuitem [ref=f16e196]:
+                - button "Mis proyectos" [ref=f16e197] [cursor=pointer]:
+                  - generic [ref=f16e200]:
+                    - generic [aria-hidden] [ref=f16e201]: folder
+                    - generic [ref=f16e202]: Mis proyectos
+              - menuitem [ref=f16e203]:
+                - button "Todos los proyectos" [ref=f16e204] [cursor=pointer]:
+                  - generic [ref=f16e207]:
+                    - generic [aria-hidden] [ref=f16e208]: folder
+                    - generic [ref=f16e209]: Todos los proyectos
+              - menuitem [ref=f16e210]:
+                - button "Compartido conmigo" [ref=f16e211] [cursor=pointer]:
+                  - generic [ref=f16e214]:
+                    - generic [aria-hidden] [ref=f16e215]: group
+                    - generic [ref=f16e216]: Compartido conmigo
+              - menuitem [ref=f16e217]:
+                - button "Papelera" [ref=f16e218] [cursor=pointer]:
+                  - generic [ref=f16e221]:
+                    - generic [aria-hidden] [ref=f16e222]: delete
+                    - generic [ref=f16e223]: Papelera
+              - menuitem [ref=f16e225]:
+                - button "Mis ejecuciones" [ref=f16e226] [cursor=pointer]
+              - menuitem [ref=f16e238]:
+                - button "Mis activadores" [ref=f16e239] [cursor=pointer]:
+                  - generic [ref=f16e242]:
+                    - generic [aria-hidden] [ref=f16e243]: alarm
+                    - generic [ref=f16e244]: Mis activadores
+              - menuitem [ref=f16e246]:
+                - button "Empezar" [ref=f16e247] [cursor=pointer]:
+                  - generic [ref=f16e250]:
+                    - generic [aria-hidden] [ref=f16e251]: play_circle_outline
+                    - generic [ref=f16e252]: Empezar
+              - menuitem [ref=f16e253]:
+                - button "Configuración" [ref=f16e254] [cursor=pointer]:
+                  - generic [ref=f16e257]:
+                    - generic [aria-hidden] [ref=f16e258]: settings
+                    - generic [ref=f16e259]: Configuración
+              - menuitem [ref=f16e260]:
+                - button "Estado del servicio" [ref=f16e261] [cursor=pointer]:
+                  - generic [ref=f16e264]:
+                    - generic [aria-hidden] [ref=f16e265]: warning_amber
+                    - generic [ref=f16e266]: Estado del servicio
+    - generic [ref=f16e267]:
+      - generic [ref=f16e268]:
+        - heading "Resultados de búsqueda" [level=1] [ref=f16e269]
+        - generic [ref=f16e306]: No hay proyectos
+      - generic "Sin resultados Prueba a ajustar los criterios del filtro." [ref=f16e307]:
+        - heading "Sin resultados" [level=1] [ref=f16e322]
+        - generic [ref=f16e323]: Prueba a ajustar los criterios del filtro.

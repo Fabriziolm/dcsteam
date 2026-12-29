@@ -147,8 +147,8 @@ export function OperativePortal({
   });
   // La fecha operativa debe ser la fecha local del chofer. Con UTC, en Lima la
   // app cambiaba al día siguiente desde las 19:00 y dejaba de mostrar la ruta.
-  const today = localDateKey();
-  const payDate = limaDate();
+  const today = limaDate();
+  const payDate = today;
   const workerPayPeriod = useMemo(() => getWorkerPayPeriod(payDate), [payDate]);
   const loadData = useCallback(async () => {
     if (!supabase) return;
@@ -389,8 +389,24 @@ export function OperativePortal({
     },()=>setRouteMessage("No se pudo obtener tu ubicación para optimizar la ruta."),{enableHighAccuracy:true,timeout:10000});
   }
 
+  const submitting = useRef(false);
+  const pendingMark = useRef<{ file: File; path: string; shiftId: string | null; date: string } | null>(null);
+
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    try {
+      await saveAction();
+    } catch {
+      setError("No se pudo confirmar el guardado. Revisa tu conexión e inténtalo de nuevo.");
+    } finally {
+      submitting.current = false;
+      setSaving(false);
+    }
+  }
+
+  async function saveAction() {
     if (!supabase) return;
     setSaving(true);
     setError("");
@@ -402,25 +418,35 @@ export function OperativePortal({
       const proposedTime=form.correction_type==="Reabrir"?null:new Date(form.correction_time).toISOString();
       result=await supabase.from("attendance_correction_requests").insert({time_entry_id:shift.id,user_id:session.user.id,correction_type:form.correction_type,proposed_time:proposedTime,reason:form.description.trim(),original_clock_in:shift.clock_in,original_clock_out:shift.clock_out});
     } else if (action === "attendance") {
-      if (role === "Chofer") {
-        const odometer = Number(form.km);
-        if (!form.vehicle_id) { setError("Selecciona la unidad antes de marcar."); setSaving(false); return; }
-        if (!Number.isFinite(odometer) || odometer < 0) { setError("Ingresa el KM del tablero para registrar la marcación."); setSaving(false); return; }
-        const odometerResult = await supabase.rpc("record_vehicle_odometer", { target_vehicle_id: form.vehicle_id, odometer });
-        if (odometerResult.error) { setError(`No se pudo guardar el kilometraje: ${odometerResult.error.message}`); setSaving(false); return; }
+      if (!receipt) { setError("Debes tomar una foto para registrar la marcación."); return; }
+      const odometer = form.km.trim() ? Number(form.km) : NaN;
+      if (role === "Chofer" && (!form.vehicle_id || !Number.isFinite(odometer) || odometer < 0)) {
+        setError("Selecciona la unidad e ingresa un kilometraje válido."); return;
       }
-      if (!receipt) { setError("Debes tomar una foto para registrar la marcación."); setSaving(false); return; }
       let position: GeolocationPosition;
-      try { position = await currentPosition(); } catch { setError("Activa el permiso de ubicación del navegador e inténtalo nuevamente."); setSaving(false); return; }
-      const mark = activeShift ? "salida" : "entrada";
-      const extension = receipt.name.split(".").pop()?.toLowerCase() || "jpg";
-      const evidencePath = `${session.user.id}/${today}/${mark}_${crypto.randomUUID()}.${extension}`;
-      const upload = await supabase.storage.from("attendance-evidence").upload(evidencePath, receipt, { contentType: receipt.type, upsert: false });
-      if (upload.error) { setError(`No se pudo subir la evidencia: ${upload.error.message}`); setSaving(false); return; }
-      const location = { latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy: position.coords.accuracy };
-      result = activeShift && shift
-        ? await supabase.from("time_entries").update({ clock_out:new Date().toISOString(), clock_out_lat:location.latitude, clock_out_lng:location.longitude, clock_out_accuracy:location.accuracy, clock_out_photo:evidencePath, status:"Cerrada", updated_at:new Date().toISOString() }).eq("id",shift.id)
-        : await supabase.from("time_entries").insert({ user_id:session.user.id, work_date:today, clock_in:new Date().toISOString(), clock_in_lat:location.latitude, clock_in_lng:location.longitude, clock_in_accuracy:location.accuracy, clock_in_photo:evidencePath, status:"Abierta" });
+      try { position = await currentPosition(); } catch { setError("Activa el permiso de ubicación del navegador e inténtalo nuevamente."); return; }
+      const shiftId = activeShift ? shift?.id ?? null : null;
+      const previous = pendingMark.current;
+      let evidencePath = previous?.file === receipt && previous.shiftId === shiftId && previous.date === today ? previous.path : "";
+      if (!evidencePath) {
+        const extension = receipt.name.split(".").pop()?.toLowerCase() || "jpg";
+        evidencePath = session.user.id + "/" + today + "/" + (shiftId ? "salida" : "entrada") + "_" + crypto.randomUUID() + "." + extension;
+        const upload = await supabase.storage.from("attendance-evidence").upload(evidencePath, receipt, { contentType: receipt.type, upsert: false });
+        if (upload.error) { setError("No se pudo subir la evidencia: " + upload.error.message); return; }
+        pendingMark.current = { file: receipt, path: evidencePath, shiftId, date: today };
+      }
+      const { latitude, longitude, accuracy } = position.coords;
+      const mark = await supabase.rpc("save_attendance_mark", {
+        mark_date: today, shift_id: shiftId, evidence_path: evidencePath, latitude, longitude, accuracy,
+        target_vehicle_id: role === "Chofer" ? form.vehicle_id : null, odometer: role === "Chofer" ? odometer : null,
+      });
+      if (mark.error && !mark.error.code) {
+        setError("La conexión se interrumpió antes de confirmar la marcación. Intenta de nuevo con la misma foto.");
+        return;
+      }
+      if (mark.error) await supabase.storage.from("attendance-evidence").remove([evidencePath]);
+      pendingMark.current = null;
+      result = mark.error ? mark : mark.data ? mark : { error: { message: "No se confirmó la marcación." } };
     } else if(action==="km"){
       const odometer=Number(form.km);
       if(!form.vehicle_id){setError("Selecciona la unidad.");setSaving(false);return}

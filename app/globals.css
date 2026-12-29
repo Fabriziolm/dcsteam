@@ -140,6 +140,8 @@
 .individual-pay div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:10px 0}
 .individual-pay strong{font-size:1.25rem}
 .individual-pay small{display:block;margin-top:4px}
+.workspace-switch{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:0}
+.workspace-panel{padding-top:12px}
 
 dialog.invoice-pending-dialog {
   width: min(880px, calc(100% - 24px));

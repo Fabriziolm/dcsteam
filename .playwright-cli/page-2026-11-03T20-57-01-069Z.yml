@@ -1,0 +1,97 @@
+- generic [active] [ref=f7e1]:
+  - iframe [aria-hidden] [ref=f7e2]
+  - generic [ref=f7e3]:
+    - banner [ref=f7e5]:
+      - generic [ref=f7e6]:
+        - link "Google Apps Script" [ref=f7e13] [cursor=pointer]:
+          - /url: /home
+          - generic [ref=f7e15]: Apps Script
+        - generic [ref=f7e16]:
+          - button "Cambiar nombre" [ref=f7e224] [cursor=pointer]: DCS Sync
+          - generic [ref=f7e38]:
+            - button [ref=f7e232] [cursor=pointer]:
+              - generic [ref=f7e235]:
+                - text: Implementar
+                - generic [aria-hidden] [ref=f7e236]: 
+            - button "Compartir este proyecto con otros usuarios" [ref=f7e240] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f7e241]: person_add
+            - button "Asistencia" [ref=f7e3665] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f7e3668]: help_outline
+        - generic [ref=f7e45]:
+          - button "Apps de Google" [ref=f7e49] [cursor=pointer]
+          - 'button "Cuenta de Google: DCS SERVICIOS GENERALES (dcsserviciosgenerales@gmail.com)" [ref=f7e55] [cursor=pointer]'
+    - generic [ref=f7e3670]:
+      - navigation "Páginas del proyecto de Apps Script" [ref=f7e3672]:
+        - link "Descripción general" [ref=f7e3673] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3675]: info_outline
+        - link "Editor" [ref=f7e3677] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3679]: code
+        - link "Historial del proyecto" [ref=f7e3681] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3683]: history
+        - link "Activadores" [ref=f7e3685] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3687]: alarm
+        - link "Ejecuciones" [ref=f7e3689] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3691]: playlist_play
+        - link "Configuración del proyecto" [ref=f7e3693] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3695]: settings
+      - generic [ref=f7e3698]:
+        - generic [ref=f7e3699]:
+          - heading "Activadores" [level=1] [ref=f7e3701]
+          - generic [ref=f7e3702]: Se muestra(n) 1 activador
+        - button "Agregar activador" [ref=f7e3704] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3705]: add
+        - generic "Tabla de activadores. Usa las teclas de flecha para navegar por la tabla o la pestaña a fin de agregar y modificar los filtros de la tabla." [ref=f7e3707]:
+          - list [ref=f7e3709]:
+            - listitem [ref=f7e3710]:
+              - generic [aria-hidden] [ref=f7e3711]:
+                - generic [aria-hidden] [ref=f7e3712]: 
+                - text: Agregar filtro
+              - generic [ref=f7e3714]:
+                - textbox [disabled] [aria-hidden] [ref=f7e3715]
+                - combobox "Agregar un filtro de activadores" [ref=f7e3716]
+          - generic [ref=f7e3717]:
+            - grid [ref=f7e3719]:
+              - rowgroup [ref=f7e3720]:
+                - row "Propiedad de Última ejecución Implementación Evento Función Tasa de error" [ref=f7e3721]:
+                  - columnheader "Propiedad de" [ref=f7e3722]
+                  - columnheader "Última ejecución" [ref=f7e3725] [cursor=pointer]
+                  - columnheader "Implementación" [ref=f7e3728] [cursor=pointer]
+                  - columnheader "Evento" [ref=f7e3731] [cursor=pointer]
+                  - columnheader "Función" [ref=f7e3734] [cursor=pointer]
+                  - columnheader "Tasa de error" [ref=f7e3737] [cursor=pointer]
+              - rowgroup [ref=f7e3740]:
+                - row [ref=f7e3741]:
+                  - gridcell "Yo" [ref=f7e3742]
+                  - gridcell "3 nov 2026, 3:52:51 p.m." [ref=f7e3743]
+                  - gridcell "Encabezado" [ref=f7e3744]
+                  - gridcell "Basado en el tiempo" [ref=f7e3745]
+                  - gridcell "syncDcs" [ref=f7e3746]
+                  - gridcell "0.96% Editar activador Más opciones" [ref=f7e3747]:
+                    - generic [ref=f7e3749]:
+                      - generic [ref=f7e3750]: 0.96%
+                      - generic [ref=f7e3751]:
+                        - button "Editar activador" [ref=f7e3752] [cursor=pointer]:
+                          - generic [aria-hidden] [ref=f7e3755]: 
+                        - button "Más opciones" [ref=f7e3758] [cursor=pointer]:
+                          - generic [aria-hidden] [ref=f7e3761]: 
+            - navigation "Paginación" [ref=f7e3762]:
+              - generic [ref=f7e3763]:
+                - generic [ref=f7e3764]: Filas por página
+                - listbox "Cantidad de filas por página" [ref=f7e3765] [cursor=pointer]:
+                  - option "25" [selected] [ref=f7e3766]
+                  - option "50"
+                  - option "100"
+              - generic [ref=f7e3768]:
+                - button "Ir a la primera página" [disabled] [ref=f7e3769]:
+                  - generic [aria-hidden] [ref=f7e3772]: 
+                - status [ref=f7e3773]: Página 1 de 1
+                - button "Ir a la página anterior" [disabled] [ref=f7e3774]:
+                  - generic [aria-hidden] [ref=f7e3777]: 
+                - button "Ir a la página siguiente" [disabled] [ref=f7e3778]:
+                  - generic [aria-hidden] [ref=f7e3781]: 
+  - generic [ref=f7e640]: Cargando…
+  - generic [ref=f7e641]:
+    - alert
+    - alert
+    - complementary
+    - complementary

@@ -1,0 +1,47 @@
+- generic [active] [ref=e1]:
+  - alert [ref=e2]
+  - generic [ref=e3]:
+    - complementary [ref=e4]:
+      - navigation "Navegación principal" [ref=e5]:
+        - button "Mi ruta" [ref=e6] [cursor=pointer]
+        - button "Entregas" [ref=e9] [cursor=pointer]
+        - button "Gastos" [ref=e12] [cursor=pointer]
+        - button "Mis horas" [ref=e15] [cursor=pointer]
+        - button "Incidencias" [ref=e18] [cursor=pointer]
+    - generic [ref=e21]:
+      - banner [ref=e22]:
+        - generic [ref=e23]:
+          - textbox "Buscar en DCS" [ref=e27]:
+            - /placeholder: Buscar módulos y herramientas...
+          - button "Abrir guía de uso" [ref=e28]
+          - button [ref=e31] [cursor=pointer]
+          - button "Notificaciones" [ref=e35]
+          - strong [ref=e40]: Chofer
+          - button "Cerrar sesión" [ref=e41] [cursor=pointer]
+      - main [ref=e44]:
+        - generic [ref=e45]:
+          - generic [ref=e46]:
+            - heading "Mi ruta" [level=2] [ref=e47]
+            - paragraph [ref=e48]: Jornada sin iniciar
+          - button "Iniciar jornada" [ref=e49] [cursor=pointer]
+        - generic [ref=e52]:
+          - generic [ref=e53]:
+            - heading "Servicios asignados" [level=3] [ref=e56]
+            - paragraph [ref=e57]: No tienes servicios asignados para hoy.
+          - complementary [ref=e58]:
+            - generic [ref=e60]:
+              - generic [ref=e61]:
+                - generic [ref=e62]: Pago estimado
+                - heading "S/ 320.25" [level=3] [ref=e63]
+                - text: 30 nov. 2026 al 1 ene. 2027
+              - button "Ver mi pago" [ref=e64] [cursor=pointer]
+            - article [ref=e65]:
+              - heading "Accesos rápidos" [level=3] [ref=e68]
+              - generic [ref=e69]:
+                - button "Kilometraje" [ref=e70]
+                - button "Combustible" [ref=e74]
+                - button "Gasto" [ref=e78]
+                - button "Incidencia" [ref=e82]
+      - complementary "Avisos del despacho" [ref=e95]:
+        - strong [ref=e99]: Avisos del despacho
+        - button "Configurar" [ref=e100] [cursor=pointer]

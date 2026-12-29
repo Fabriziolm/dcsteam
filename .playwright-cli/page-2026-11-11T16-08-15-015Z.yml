@@ -1,0 +1,168 @@
+- generic [ref=f7e1]:
+  - iframe [aria-hidden] [ref=f7e2]
+  - generic [ref=f7e3]:
+    - banner [ref=f7e5]:
+      - generic [ref=f7e6]:
+        - link [ref=f7e3782] [cursor=pointer]:
+          - /url: /home
+          - generic [ref=f7e15]: Apps Script
+        - generic [ref=f7e16]:
+          - button [ref=f7e3783] [cursor=pointer]: DCS Sync
+          - generic [ref=f7e38]:
+            - button [ref=f7e3784] [cursor=pointer]:
+              - generic [ref=f7e235]:
+                - text: Implementar
+                - generic [aria-hidden] [ref=f7e236]: 
+            - button [ref=f7e3785] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f7e241]: person_add
+            - button [ref=f7e3786] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f7e3668]: help_outline
+        - generic [ref=f7e45]:
+          - button [ref=f7e3787] [cursor=pointer]
+          - button [ref=f7e3788] [cursor=pointer]
+    - generic [ref=f7e3670]:
+      - navigation [ref=f7e3789]:
+        - link [ref=f7e3790] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3675]: info_outline
+          - generic [ref=f7e3676]: Descripción general
+        - link [ref=f7e3791] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3679]: code
+          - generic [ref=f7e3680]: Editor
+        - link [ref=f7e3792] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3683]: history
+          - generic [ref=f7e3684]: Historial del proyecto
+        - link [ref=f7e3793] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3687]: alarm
+          - generic [ref=f7e3688]: Activadores
+        - link [ref=f7e3794] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3691]: playlist_play
+          - generic [ref=f7e3692]: Ejecuciones
+        - link [ref=f7e3795] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3695]: settings
+          - generic [ref=f7e3696]: Configuración del proyecto
+      - generic [ref=f7e3698]:
+        - generic [ref=f7e3699]:
+          - heading [level=1] [ref=f7e3796]: Activadores
+          - generic [ref=f7e3702]: Se muestra(n) 1 activador
+        - button [ref=f7e3797] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e3705]: add
+          - generic [ref=f7e3706]: Agregar activador
+        - generic [ref=f7e3798]:
+          - list [ref=f7e3709]:
+            - listitem [ref=f7e3710]:
+              - generic [aria-hidden] [ref=f7e3711]:
+                - generic [aria-hidden] [ref=f7e3712]: 
+                - text: Agregar filtro
+              - generic [ref=f7e3714]:
+                - textbox [disabled] [aria-hidden] [ref=f7e3715]
+                - combobox [ref=f7e3799]
+          - generic [ref=f7e3717]:
+            - grid [ref=f7e3719]:
+              - rowgroup [ref=f7e3720]:
+                - row [ref=f7e3800]:
+                  - columnheader [ref=f7e3801] [cursor=pointer]:
+                    - generic [ref=f7e3723]: Propiedad de
+                  - columnheader [ref=f7e3802] [cursor=pointer]:
+                    - generic [ref=f7e3726]: Última ejecución
+                  - columnheader [ref=f7e3803] [cursor=pointer]:
+                    - generic [ref=f7e3729]: Implementación
+                  - columnheader [ref=f7e3804] [cursor=pointer]:
+                    - generic [ref=f7e3732]: Evento
+                  - columnheader [ref=f7e3805] [cursor=pointer]:
+                    - generic [ref=f7e3735]: Función
+                  - columnheader [ref=f7e3806] [cursor=pointer]:
+                    - generic [ref=f7e3738]: Tasa de error
+              - rowgroup [ref=f7e3740]:
+                - row [selected] [ref=f7e3807]:
+                  - gridcell [ref=f7e3808]: Yo
+                  - gridcell [ref=f7e3809]: 3 nov 2026, 3:52:51 p.m.
+                  - gridcell [ref=f7e3810]: Encabezado
+                  - gridcell [ref=f7e3811]: Basado en el tiempo
+                  - gridcell [ref=f7e3812]: syncDcs
+                  - gridcell [ref=f7e3813]:
+                    - generic [ref=f7e3749]:
+                      - generic [ref=f7e3750]: 0.96%
+                      - generic [ref=f7e3751]:
+                        - button [ref=f7e3814] [cursor=pointer]:
+                          - generic [aria-hidden] [ref=f7e3755]: 
+                        - button [ref=f7e3815] [cursor=pointer]:
+                          - generic [aria-hidden] [ref=f7e3761]: 
+            - navigation [ref=f7e3816]:
+              - generic [ref=f7e3763]:
+                - generic [ref=f7e3764]: Filas por página
+                - listbox [ref=f7e3817] [cursor=pointer]:
+                  - option [selected] [ref=f7e3818]: "25"
+                  - text: 50 100
+              - generic [ref=f7e3768]:
+                - button [disabled] [ref=f7e3819]:
+                  - generic [aria-hidden] [ref=f7e3772]: 
+                - status [ref=f7e3773]: Página 1 de 1
+                - button [disabled] [ref=f7e3820]:
+                  - generic [aria-hidden] [ref=f7e3777]: 
+                - button [disabled] [ref=f7e3821]:
+                  - generic [aria-hidden] [ref=f7e3781]: 
+    - dialog [ref=f7e3824]:
+      - heading "Editar activador para DCS Sync" [level=1] [ref=f7e3826]
+      - generic [ref=f7e3828]:
+        - generic [ref=f7e3829]:
+          - generic [ref=f7e3830]:
+            - generic [ref=f7e3832]:
+              - generic [ref=f7e3833]: Elegir qué función ejecutar
+              - listbox "Elegir qué función ejecutar" [ref=f7e3835] [cursor=pointer]:
+                - option "syncDcs" [selected] [ref=f7e3836]
+                - option "readServices"
+                - option "readInvoices"
+                - option "readCashData"
+                - option "text"
+                - option "num"
+                - option "isoDate"
+                - option "isoTime"
+                - option "category"
+                - option "installFiveMinuteTrigger"
+            - generic [ref=f7e3838]:
+              - generic [ref=f7e3839]: Cuál se ejecuta en la implementación
+              - listbox "Cuál se ejecuta en la implementación" [disabled] [ref=f7e3841]:
+                - option "Encabezado" [disabled] [selected] [ref=f7e3842]
+            - generic [ref=f7e3843]: Seleccionar la fuente del evento
+            - listbox "Seleccionar la fuente del evento" [ref=f7e3844] [cursor=pointer]:
+              - option "Basado en el tiempo" [selected] [ref=f7e3845]
+              - option "Del calendario"
+            - generic [ref=f7e3848]:
+              - generic [ref=f7e3849]: Seleccionar el tipo de activador basado en el tiempo
+              - listbox "Seleccionar el tipo de activador basado en el tiempo" [ref=f7e3850] [cursor=pointer]:
+                - option "Fecha y hora específicas"
+                - option "Cronómetro por minuto" [selected] [ref=f7e3851]
+                - option "Cronómetro por hora"
+                - option "Cronómetro por día"
+                - option "Cronómetro por semana"
+                - option "Cronómetro por mes"
+              - generic [ref=f7e3853]:
+                - generic [ref=f7e3854]: Seleccionar un intervalo de minutos
+                - listbox "Seleccionar un intervalo de minutos" [ref=f7e3855] [cursor=pointer]:
+                  - option "Cada 1 minuto"
+                  - option "Cada 5 minutos" [selected] [ref=f7e3856]
+                  - option "Cada 10 minutos"
+                  - option "Cada 15 minutos"
+                  - option "Cada 30 minutos"
+          - generic [ref=f7e3857]:
+            - generic [ref=f7e3858]:
+              - generic [ref=f7e3859]: Configuración de notificaciones de falla
+              - button "Agregar un nuevo parámetro de configuración de falla de notificación" [ref=f7e3860] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f7e3861]: add
+            - listbox "Selecciona cuándo deseas que se te notifique" [expanded] [ref=f7e3865] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f7e3875]:
+                - text: Notifícame al instante Notifícame una vez por hora
+                - generic [ref=f7e3876]: Notifícame una vez por día
+                - text: Notifícame una vez por semana
+              - option "Notifícame al instante" [selected] [ref=f7e3877]
+              - option "Notifícame una vez por hora" [ref=f7e3878]
+              - option "Notifícame una vez por día" [active] [ref=f7e3879]
+              - option "Notifícame una vez por semana" [ref=f7e3880]
+        - generic [ref=f7e3867]:
+          - button "Cancelar" [ref=f7e3868]
+          - button "Guardar" [ref=f7e3871]
+  - generic [ref=f7e641]:
+    - alert
+    - alert
+    - complementary
+    - complementary

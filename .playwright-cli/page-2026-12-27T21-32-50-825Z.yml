@@ -1,0 +1,36 @@
+- generic [active] [ref=f2e1]:
+  - alert [ref=f2e2]
+  - generic [ref=f2e3]:
+    - complementary [ref=f2e4]:
+      - navigation "Navegación principal" [ref=f2e5]:
+        - button "Resumen" [ref=f2e6] [cursor=pointer]
+        - button "Operaciones" [ref=f2e9] [cursor=pointer]
+        - button "Facturación" [ref=f2e12] [cursor=pointer]
+        - button "Caja" [ref=f2e15] [cursor=pointer]
+        - button "Más módulos" [ref=f2e19] [cursor=pointer]: Más
+    - generic [ref=f2e22]:
+      - banner [ref=f2e23]:
+        - generic [ref=f2e24]:
+          - combobox [ref=f2e26]:
+            - option "2026" [selected]
+            - option "2025"
+            - option "2024"
+            - option "2023"
+          - textbox "Buscar en DCS" [ref=f2e30]:
+            - /placeholder: Buscar módulos y herramientas...
+          - button "Abrir guía de uso" [ref=f2e31]
+          - button [ref=f2e34] [cursor=pointer]
+          - button "Notificaciones" [ref=f2e38]
+          - strong [ref=f2e43]: Administrador
+          - button "Cerrar sesión" [ref=f2e44] [cursor=pointer]
+      - main [ref=f2e47]:
+        - generic [ref=f2e48]: Calculando indicadores…
+      - main [ref=f2e51]:
+        - generic [ref=f2e52]:
+          - generic [ref=f2e53]:
+            - generic [ref=f2e54]:
+              - text: COMBUSTIBLE REGISTRADO DESDE LA APP
+              - heading "Combustible, abastecimientos y entregas por unidad" [level=3] [ref=f2e55]
+            - button "Descargar reporte" [disabled] [ref=f2e56]
+          - paragraph [ref=f2e59]: Incluye gasolina, GLP y petróleo. La duración se estima con el promedio de días entre cargas; los puntos corresponden a servicios completados desde la primera carga registrada.
+          - generic [ref=f2e60]: Calculando combustible…

@@ -1,0 +1,797 @@
+- generic [active] [ref=f7e1]:
+  - iframe [aria-hidden] [ref=f7e2]
+  - generic [ref=f7e3]:
+    - banner [ref=f7e5]:
+      - generic [ref=f7e6]:
+        - link "Google Apps Script" [ref=f7e13] [cursor=pointer]:
+          - /url: /home
+          - generic [ref=f7e15]: Apps Script
+        - generic [ref=f7e16]:
+          - button "Cambiar nombre" [ref=f7e224] [cursor=pointer]: DCS Sync
+          - generic [ref=f7e38]:
+            - button [ref=f7e232] [cursor=pointer]:
+              - generic [ref=f7e235]:
+                - text: Implementar
+                - generic [aria-hidden] [ref=f7e236]: 
+            - button "Compartir este proyecto con otros usuarios" [ref=f7e240] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f7e241]: person_add
+            - button "Asistencia" [ref=f7e884] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f7e887]: help_outline
+        - generic [ref=f7e45]:
+          - button "Apps de Google" [ref=f7e49] [cursor=pointer]
+          - 'button "Cuenta de Google: DCS SERVICIOS GENERALES (dcsserviciosgenerales@gmail.com)" [ref=f7e55] [cursor=pointer]'
+    - generic [ref=f7e891]:
+      - navigation [ref=f7e893]:
+        - link [ref=f7e894] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e896]: info_outline
+          - generic [ref=f7e897]: Descripción general
+        - link [ref=f7e898] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e900]: code
+          - generic [ref=f7e901]: Editor
+        - link [ref=f7e902] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e904]: history
+          - generic [ref=f7e905]: Historial del proyecto
+        - link [ref=f7e906] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e908]: alarm
+          - generic [ref=f7e909]: Activadores
+        - link [ref=f7e910] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e912]: playlist_play
+          - generic [ref=f7e913]: Ejecuciones
+        - link [ref=f7e914] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e916]: settings
+          - generic [ref=f7e917]: Configuración del proyecto
+      - generic [ref=f7e919]:
+        - generic [ref=f7e920]:
+          - heading [level=1] [ref=f7e922]: Ejecuciones
+          - generic [ref=f7e923]:
+            - generic [ref=f7e924]: Se muestra(n) 50 ejecuciones de muchas en los últimos 7 días
+            - generic [ref=f7e925]:
+              - text: "|"
+              - generic [ref=f7e926]: "Mostrar en tiempo real:"
+              - switch [checked] [ref=f7e927] [cursor=pointer]
+        - generic [ref=f7e938]:
+          - list [ref=f7e940]:
+            - listitem [ref=f7e941]:
+              - generic [aria-hidden] [ref=f7e942]:
+                - generic [aria-hidden] [ref=f7e943]: 
+                - text: Agregar filtro
+              - generic [ref=f7e945]:
+                - textbox [disabled] [aria-hidden] [ref=f7e946]
+                - combobox [ref=f7e947]
+          - generic [ref=f7e948]:
+            - grid [ref=f7e950]:
+              - rowgroup [ref=f7e951]:
+                - row [ref=f7e952]:
+                  - columnheader [ref=f7e953] [cursor=pointer]:
+                    - generic [ref=f7e954]: Implementación
+                  - columnheader [ref=f7e956] [cursor=pointer]:
+                    - generic [ref=f7e957]: Función
+                  - columnheader [ref=f7e959] [cursor=pointer]:
+                    - generic [ref=f7e960]: Tipo
+                  - columnheader [ref=f7e962] [cursor=pointer]:
+                    - generic [ref=f7e963]: Hora de inicio
+                  - columnheader [ref=f7e965] [cursor=pointer]:
+                    - generic [ref=f7e966]: Duración
+                  - columnheader [ref=f7e968] [cursor=pointer]:
+                    - generic [ref=f7e969]: Estado
+              - rowgroup [ref=f7e971]:
+                - row [ref=f7e972] [cursor=pointer]:
+                  - gridcell [ref=f7e973]: Encabezado
+                  - gridcell [ref=f7e974]: syncDcs
+                  - gridcell [ref=f7e975]: Basada en el tiempo
+                  - gridcell [ref=f7e976]: 3 nov 2026, 3:22:51 p.m.
+                  - gridcell [ref=f7e977]: 37.31 s
+                  - gridcell [ref=f7e978]:
+                    - generic [ref=f7e980]:
+                      - generic [ref=f7e981]: Completada
+                      - generic [ref=f7e982]:
+                        - button [ref=f7e985]:
+                          - generic [aria-hidden] [ref=f7e988]: 
+                        - button [ref=f7e989]:
+                          - generic [aria-hidden] [ref=f7e992]: 
+                - row [ref=f7e993] [cursor=pointer]:
+                  - gridcell [ref=f7e994]: Encabezado
+                  - gridcell [ref=f7e995]: syncDcs
+                  - gridcell [ref=f7e996]: Basada en el tiempo
+                  - gridcell [ref=f7e997]: 3 nov 2026, 3:17:51 p.m.
+                  - gridcell [ref=f7e998]: 7.501 s
+                  - gridcell [ref=f7e999]:
+                    - generic [ref=f7e1001]:
+                      - generic [ref=f7e1002]: Completada
+                      - generic [ref=f7e1003]:
+                        - button [ref=f7e1006]:
+                          - generic [aria-hidden] [ref=f7e1009]: 
+                        - button [ref=f7e1010]:
+                          - generic [aria-hidden] [ref=f7e1013]: 
+                - row [ref=f7e1014] [cursor=pointer]:
+                  - gridcell [ref=f7e1015]: Encabezado
+                  - gridcell [ref=f7e1016]: syncDcs
+                  - gridcell [ref=f7e1017]: Basada en el tiempo
+                  - gridcell [ref=f7e1018]: 3 nov 2026, 3:12:51 p.m.
+                  - gridcell [ref=f7e1019]: 34.277 s
+                  - gridcell [ref=f7e1020]:
+                    - generic [ref=f7e1022]:
+                      - generic [ref=f7e1023]: Completada
+                      - generic [ref=f7e1024]:
+                        - button [ref=f7e1027]:
+                          - generic [aria-hidden] [ref=f7e1030]: 
+                        - button [ref=f7e1031]:
+                          - generic [aria-hidden] [ref=f7e1034]: 
+                - row [ref=f7e1035] [cursor=pointer]:
+                  - gridcell [ref=f7e1036]: Encabezado
+                  - gridcell [ref=f7e1037]: syncDcs
+                  - gridcell [ref=f7e1038]: Basada en el tiempo
+                  - gridcell [ref=f7e1039]: 3 nov 2026, 3:07:51 p.m.
+                  - gridcell [ref=f7e1040]: 8.752 s
+                  - gridcell [ref=f7e1041]:
+                    - generic [ref=f7e1043]:
+                      - generic [ref=f7e1044]: Completada
+                      - generic [ref=f7e1045]:
+                        - button [ref=f7e1048]:
+                          - generic [aria-hidden] [ref=f7e1051]: 
+                        - button [ref=f7e1052]:
+                          - generic [aria-hidden] [ref=f7e1055]: 
+                - row [ref=f7e1056] [cursor=pointer]:
+                  - gridcell [ref=f7e1057]: Encabezado
+                  - gridcell [ref=f7e1058]: syncDcs
+                  - gridcell [ref=f7e1059]: Basada en el tiempo
+                  - gridcell [ref=f7e1060]: 3 nov 2026, 3:02:51 p.m.
+                  - gridcell [ref=f7e1061]: 9.221 s
+                  - gridcell [ref=f7e1062]:
+                    - generic [ref=f7e1064]:
+                      - generic [ref=f7e1065]: Completada
+                      - generic [ref=f7e1066]:
+                        - button [ref=f7e1069]:
+                          - generic [aria-hidden] [ref=f7e1072]: 
+                        - button [ref=f7e1073]:
+                          - generic [aria-hidden] [ref=f7e1076]: 
+                - row [ref=f7e1077] [cursor=pointer]:
+                  - gridcell [ref=f7e1078]: Encabezado
+                  - gridcell [ref=f7e1079]: syncDcs
+                  - gridcell [ref=f7e1080]: Basada en el tiempo
+                  - gridcell [ref=f7e1081]: 3 nov 2026, 2:57:51 p.m.
+                  - gridcell [ref=f7e1082]: 17.63 s
+                  - gridcell [ref=f7e1083]:
+                    - generic [ref=f7e1085]:
+                      - generic [ref=f7e1086]: Completada
+                      - generic [ref=f7e1087]:
+                        - button [ref=f7e1090]:
+                          - generic [aria-hidden] [ref=f7e1093]: 
+                        - button [ref=f7e1094]:
+                          - generic [aria-hidden] [ref=f7e1097]: 
+                - row [ref=f7e1098] [cursor=pointer]:
+                  - gridcell [ref=f7e1099]: Encabezado
+                  - gridcell [ref=f7e1100]: syncDcs
+                  - gridcell [ref=f7e1101]: Basada en el tiempo
+                  - gridcell [ref=f7e1102]: 3 nov 2026, 2:52:51 p.m.
+                  - gridcell [ref=f7e1103]: 6.912 s
+                  - gridcell [ref=f7e1104]:
+                    - generic [ref=f7e1106]:
+                      - generic [ref=f7e1107]: Completada
+                      - generic [ref=f7e1108]:
+                        - button [ref=f7e1111]:
+                          - generic [aria-hidden] [ref=f7e1114]: 
+                        - button [ref=f7e1115]:
+                          - generic [aria-hidden] [ref=f7e1118]: 
+                - row [ref=f7e1119] [cursor=pointer]:
+                  - gridcell [ref=f7e1120]: Encabezado
+                  - gridcell [ref=f7e1121]: syncDcs
+                  - gridcell [ref=f7e1122]: Basada en el tiempo
+                  - gridcell [ref=f7e1123]: 3 nov 2026, 2:47:51 p.m.
+                  - gridcell [ref=f7e1124]: 6.998 s
+                  - gridcell [ref=f7e1125]:
+                    - generic [ref=f7e1127]:
+                      - generic [ref=f7e1128]: Completada
+                      - generic [ref=f7e1129]:
+                        - button [ref=f7e1132]:
+                          - generic [aria-hidden] [ref=f7e1135]: 
+                        - button [ref=f7e1136]:
+                          - generic [aria-hidden] [ref=f7e1139]: 
+                - row [ref=f7e1140] [cursor=pointer]:
+                  - gridcell [ref=f7e1141]: Encabezado
+                  - gridcell [ref=f7e1142]: syncDcs
+                  - gridcell [ref=f7e1143]: Basada en el tiempo
+                  - gridcell [ref=f7e1144]: 3 nov 2026, 2:42:51 p.m.
+                  - gridcell [ref=f7e1145]: 7.811 s
+                  - gridcell [ref=f7e1146]:
+                    - generic [ref=f7e1148]:
+                      - generic [ref=f7e1149]: Completada
+                      - generic [ref=f7e1150]:
+                        - button [ref=f7e1153]:
+                          - generic [aria-hidden] [ref=f7e1156]: 
+                        - button [ref=f7e1157]:
+                          - generic [aria-hidden] [ref=f7e1160]: 
+                - row [ref=f7e1161] [cursor=pointer]:
+                  - gridcell [ref=f7e1162]: Encabezado
+                  - gridcell [ref=f7e1163]: syncDcs
+                  - gridcell [ref=f7e1164]: Basada en el tiempo
+                  - gridcell [ref=f7e1165]: 3 nov 2026, 2:37:51 p.m.
+                  - gridcell [ref=f7e1166]: 26.738 s
+                  - gridcell [ref=f7e1167]:
+                    - generic [ref=f7e1169]:
+                      - generic [ref=f7e1170]: Completada
+                      - generic [ref=f7e1171]:
+                        - button [ref=f7e1174]:
+                          - generic [aria-hidden] [ref=f7e1177]: 
+                        - button [ref=f7e1178]:
+                          - generic [aria-hidden] [ref=f7e1181]: 
+                - row [ref=f7e1182] [cursor=pointer]:
+                  - gridcell [ref=f7e1183]: Encabezado
+                  - gridcell [ref=f7e1184]: syncDcs
+                  - gridcell [ref=f7e1185]: Basada en el tiempo
+                  - gridcell [ref=f7e1186]: 3 nov 2026, 2:32:51 p.m.
+                  - gridcell [ref=f7e1187]: 8.926 s
+                  - gridcell [ref=f7e1188]:
+                    - generic [ref=f7e1190]:
+                      - generic [ref=f7e1191]: Completada
+                      - generic [ref=f7e1192]:
+                        - button [ref=f7e1195]:
+                          - generic [aria-hidden] [ref=f7e1198]: 
+                        - button [ref=f7e1199]:
+                          - generic [aria-hidden] [ref=f7e1202]: 
+                - row [ref=f7e1203] [cursor=pointer]:
+                  - gridcell [ref=f7e1204]: Encabezado
+                  - gridcell [ref=f7e1205]: syncDcs
+                  - gridcell [ref=f7e1206]: Basada en el tiempo
+                  - gridcell [ref=f7e1207]: 3 nov 2026, 2:27:51 p.m.
+                  - gridcell [ref=f7e1208]: 10.043 s
+                  - gridcell [ref=f7e1209]:
+                    - generic [ref=f7e1211]:
+                      - generic [ref=f7e1212]: Completada
+                      - generic [ref=f7e1213]:
+                        - button [ref=f7e1216]:
+                          - generic [aria-hidden] [ref=f7e1219]: 
+                        - button [ref=f7e1220]:
+                          - generic [aria-hidden] [ref=f7e1223]: 
+                - row [ref=f7e1224] [cursor=pointer]:
+                  - gridcell [ref=f7e1225]: Encabezado
+                  - gridcell [ref=f7e1226]: syncDcs
+                  - gridcell [ref=f7e1227]: Basada en el tiempo
+                  - gridcell [ref=f7e1228]: 3 nov 2026, 2:22:51 p.m.
+                  - gridcell [ref=f7e1229]: 23.585 s
+                  - gridcell [ref=f7e1230]:
+                    - generic [ref=f7e1232]:
+                      - generic [ref=f7e1233]: Completada
+                      - generic [ref=f7e1234]:
+                        - button [ref=f7e1237]:
+                          - generic [aria-hidden] [ref=f7e1240]: 
+                        - button [ref=f7e1241]:
+                          - generic [aria-hidden] [ref=f7e1244]: 
+                - row [ref=f7e1245] [cursor=pointer]:
+                  - gridcell [ref=f7e1246]: Encabezado
+                  - gridcell [ref=f7e1247]: syncDcs
+                  - gridcell [ref=f7e1248]: Basada en el tiempo
+                  - gridcell [ref=f7e1249]: 3 nov 2026, 2:17:51 p.m.
+                  - gridcell [ref=f7e1250]: 7.091 s
+                  - gridcell [ref=f7e1251]:
+                    - generic [ref=f7e1253]:
+                      - generic [ref=f7e1254]: Completada
+                      - generic [ref=f7e1255]:
+                        - button [ref=f7e1258]:
+                          - generic [aria-hidden] [ref=f7e1261]: 
+                        - button [ref=f7e1262]:
+                          - generic [aria-hidden] [ref=f7e1265]: 
+                - row [ref=f7e1266] [cursor=pointer]:
+                  - gridcell [ref=f7e1267]: Encabezado
+                  - gridcell [ref=f7e1268]: syncDcs
+                  - gridcell [ref=f7e1269]: Basada en el tiempo
+                  - gridcell [ref=f7e1270]: 3 nov 2026, 2:12:51 p.m.
+                  - gridcell [ref=f7e1271]: 161.434 s
+                  - gridcell [ref=f7e1272]:
+                    - generic [ref=f7e1274]:
+                      - generic [ref=f7e1275]: Completada
+                      - generic [ref=f7e1276]:
+                        - button [ref=f7e1279]:
+                          - generic [aria-hidden] [ref=f7e1282]: 
+                        - button [ref=f7e1283]:
+                          - generic [aria-hidden] [ref=f7e1286]: 
+                - row [ref=f7e1287] [cursor=pointer]:
+                  - gridcell [ref=f7e1288]: Encabezado
+                  - gridcell [ref=f7e1289]: syncDcs
+                  - gridcell [ref=f7e1290]: Basada en el tiempo
+                  - gridcell [ref=f7e1291]: 3 nov 2026, 2:07:51 p.m.
+                  - gridcell [ref=f7e1292]: 12.071 s
+                  - gridcell [ref=f7e1293]:
+                    - generic [ref=f7e1295]:
+                      - generic [ref=f7e1296]: Completada
+                      - generic [ref=f7e1297]:
+                        - button [ref=f7e1300]:
+                          - generic [aria-hidden] [ref=f7e1303]: 
+                        - button [ref=f7e1304]:
+                          - generic [aria-hidden] [ref=f7e1307]: 
+                - row [ref=f7e1308] [cursor=pointer]:
+                  - gridcell [ref=f7e1309]: Encabezado
+                  - gridcell [ref=f7e1310]: syncDcs
+                  - gridcell [ref=f7e1311]: Basada en el tiempo
+                  - gridcell [ref=f7e1312]: 3 nov 2026, 2:02:51 p.m.
+                  - gridcell [ref=f7e1313]: 11.236 s
+                  - gridcell [ref=f7e1314]:
+                    - generic [ref=f7e1316]:
+                      - generic [ref=f7e1317]: Completada
+                      - generic [ref=f7e1318]:
+                        - button [ref=f7e1321]:
+                          - generic [aria-hidden] [ref=f7e1324]: 
+                        - button [ref=f7e1325]:
+                          - generic [aria-hidden] [ref=f7e1328]: 
+                - row [ref=f7e1329] [cursor=pointer]:
+                  - gridcell [ref=f7e1330]: Encabezado
+                  - gridcell [ref=f7e1331]: syncDcs
+                  - gridcell [ref=f7e1332]: Basada en el tiempo
+                  - gridcell [ref=f7e1333]: 3 nov 2026, 1:57:51 p.m.
+                  - gridcell [ref=f7e1334]: 22.689 s
+                  - gridcell [ref=f7e1335]:
+                    - generic [ref=f7e1337]:
+                      - generic [ref=f7e1338]: Completada
+                      - generic [ref=f7e1339]:
+                        - button [ref=f7e1342]:
+                          - generic [aria-hidden] [ref=f7e1345]: 
+                        - button [ref=f7e1346]:
+                          - generic [aria-hidden] [ref=f7e1349]: 
+                - row [ref=f7e1350] [cursor=pointer]:
+                  - gridcell [ref=f7e1351]: Encabezado
+                  - gridcell [ref=f7e1352]: syncDcs
+                  - gridcell [ref=f7e1353]: Basada en el tiempo
+                  - gridcell [ref=f7e1354]: 3 nov 2026, 1:52:51 p.m.
+                  - gridcell [ref=f7e1355]: 22.409 s
+                  - gridcell [ref=f7e1356]:
+                    - generic [ref=f7e1358]:
+                      - generic [ref=f7e1359]: Completada
+                      - generic [ref=f7e1360]:
+                        - button [ref=f7e1363]:
+                          - generic [aria-hidden] [ref=f7e1366]: 
+                        - button [ref=f7e1367]:
+                          - generic [aria-hidden] [ref=f7e1370]: 
+                - row [ref=f7e1371] [cursor=pointer]:
+                  - gridcell [ref=f7e1372]: Encabezado
+                  - gridcell [ref=f7e1373]: syncDcs
+                  - gridcell [ref=f7e1374]: Basada en el tiempo
+                  - gridcell [ref=f7e1375]: 3 nov 2026, 1:47:51 p.m.
+                  - gridcell [ref=f7e1376]: 19.756 s
+                  - gridcell [ref=f7e1377]:
+                    - generic [ref=f7e1379]:
+                      - generic [ref=f7e1380]: Completada
+                      - generic [ref=f7e1381]:
+                        - button [ref=f7e1384]:
+                          - generic [aria-hidden] [ref=f7e1387]: 
+                        - button [ref=f7e1388]:
+                          - generic [aria-hidden] [ref=f7e1391]: 
+                - row [ref=f7e1392] [cursor=pointer]:
+                  - gridcell [ref=f7e1393]: Encabezado
+                  - gridcell [ref=f7e1394]: syncDcs
+                  - gridcell [ref=f7e1395]: Basada en el tiempo
+                  - gridcell [ref=f7e1396]: 3 nov 2026, 1:42:51 p.m.
+                  - gridcell [ref=f7e1397]: 113.362 s
+                  - gridcell [ref=f7e1398]:
+                    - generic [ref=f7e1400]:
+                      - generic [ref=f7e1401]: Completada
+                      - generic [ref=f7e1402]:
+                        - button [ref=f7e1405]:
+                          - generic [aria-hidden] [ref=f7e1408]: 
+                        - button [ref=f7e1409]:
+                          - generic [aria-hidden] [ref=f7e1412]: 
+                - row [ref=f7e1413] [cursor=pointer]:
+                  - gridcell [ref=f7e1414]: Encabezado
+                  - gridcell [ref=f7e1415]: syncDcs
+                  - gridcell [ref=f7e1416]: Basada en el tiempo
+                  - gridcell [ref=f7e1417]: 3 nov 2026, 1:37:51 p.m.
+                  - gridcell [ref=f7e1418]: 1.81 s
+                  - gridcell [ref=f7e1419]:
+                    - generic [ref=f7e1421]:
+                      - generic [ref=f7e1422]: Completada
+                      - generic [ref=f7e1423]:
+                        - button [ref=f7e1426]:
+                          - generic [aria-hidden] [ref=f7e1429]: 
+                        - button [ref=f7e1430]:
+                          - generic [aria-hidden] [ref=f7e1433]: 
+                - row [ref=f7e1434] [cursor=pointer]:
+                  - gridcell [ref=f7e1435]: Encabezado
+                  - gridcell [ref=f7e1436]: syncDcs
+                  - gridcell [ref=f7e1437]: Basada en el tiempo
+                  - gridcell [ref=f7e1438]: 3 nov 2026, 1:32:51 p.m.
+                  - gridcell [ref=f7e1439]: 291.838 s
+                  - gridcell [ref=f7e1440]:
+                    - generic [ref=f7e1442]:
+                      - generic [ref=f7e1443]: Fallida
+                      - generic [ref=f7e1444]:
+                        - button [ref=f7e1447]:
+                          - generic [aria-hidden] [ref=f7e1450]: 
+                        - button [ref=f7e1451]:
+                          - generic [aria-hidden] [ref=f7e1454]: 
+                - row [ref=f7e1455] [cursor=pointer]:
+                  - gridcell [ref=f7e1456]: Encabezado
+                  - gridcell [ref=f7e1457]: syncDcs
+                  - gridcell [ref=f7e1458]: Basada en el tiempo
+                  - gridcell [ref=f7e1459]: 3 nov 2026, 1:27:51 p.m.
+                  - gridcell [ref=f7e1460]: 8.82 s
+                  - gridcell [ref=f7e1461]:
+                    - generic [ref=f7e1463]:
+                      - generic [ref=f7e1464]: Completada
+                      - generic [ref=f7e1465]:
+                        - button [ref=f7e1468]:
+                          - generic [aria-hidden] [ref=f7e1471]: 
+                        - button [ref=f7e1472]:
+                          - generic [aria-hidden] [ref=f7e1475]: 
+                - row [ref=f7e1476] [cursor=pointer]:
+                  - gridcell [ref=f7e1477]: Encabezado
+                  - gridcell [ref=f7e1478]: syncDcs
+                  - gridcell [ref=f7e1479]: Basada en el tiempo
+                  - gridcell [ref=f7e1480]: 3 nov 2026, 1:22:51 p.m.
+                  - gridcell [ref=f7e1481]: 9.691 s
+                  - gridcell [ref=f7e1482]:
+                    - generic [ref=f7e1484]:
+                      - generic [ref=f7e1485]: Completada
+                      - generic [ref=f7e1486]:
+                        - button [ref=f7e1489]:
+                          - generic [aria-hidden] [ref=f7e1492]: 
+                        - button [ref=f7e1493]:
+                          - generic [aria-hidden] [ref=f7e1496]: 
+                - row [ref=f7e1497] [cursor=pointer]:
+                  - gridcell [ref=f7e1498]: Encabezado
+                  - gridcell [ref=f7e1499]: syncDcs
+                  - gridcell [ref=f7e1500]: Basada en el tiempo
+                  - gridcell [ref=f7e1501]: 3 nov 2026, 1:17:51 p.m.
+                  - gridcell [ref=f7e1502]: 51.434 s
+                  - gridcell [ref=f7e1503]:
+                    - generic [ref=f7e1505]:
+                      - generic [ref=f7e1506]: Completada
+                      - generic [ref=f7e1507]:
+                        - button [ref=f7e1510]:
+                          - generic [aria-hidden] [ref=f7e1513]: 
+                        - button [ref=f7e1514]:
+                          - generic [aria-hidden] [ref=f7e1517]: 
+                - row [ref=f7e1518] [cursor=pointer]:
+                  - gridcell [ref=f7e1519]: Encabezado
+                  - gridcell [ref=f7e1520]: syncDcs
+                  - gridcell [ref=f7e1521]: Basada en el tiempo
+                  - gridcell [ref=f7e1522]: 3 nov 2026, 1:12:51 p.m.
+                  - gridcell [ref=f7e1523]: 15.015 s
+                  - gridcell [ref=f7e1524]:
+                    - generic [ref=f7e1526]:
+                      - generic [ref=f7e1527]: Completada
+                      - generic [ref=f7e1528]:
+                        - button [ref=f7e1531]:
+                          - generic [aria-hidden] [ref=f7e1534]: 
+                        - button [ref=f7e1535]:
+                          - generic [aria-hidden] [ref=f7e1538]: 
+                - row [ref=f7e1539] [cursor=pointer]:
+                  - gridcell [ref=f7e1540]: Encabezado
+                  - gridcell [ref=f7e1541]: syncDcs
+                  - gridcell [ref=f7e1542]: Basada en el tiempo
+                  - gridcell [ref=f7e1543]: 3 nov 2026, 1:07:51 p.m.
+                  - gridcell [ref=f7e1544]: 10.759 s
+                  - gridcell [ref=f7e1545]:
+                    - generic [ref=f7e1547]:
+                      - generic [ref=f7e1548]: Completada
+                      - generic [ref=f7e1549]:
+                        - button [ref=f7e1552]:
+                          - generic [aria-hidden] [ref=f7e1555]: 
+                        - button [ref=f7e1556]:
+                          - generic [aria-hidden] [ref=f7e1559]: 
+                - row [ref=f7e1560] [cursor=pointer]:
+                  - gridcell [ref=f7e1561]: Encabezado
+                  - gridcell [ref=f7e1562]: syncDcs
+                  - gridcell [ref=f7e1563]: Basada en el tiempo
+                  - gridcell [ref=f7e1564]: 3 nov 2026, 1:02:51 p.m.
+                  - gridcell [ref=f7e1565]: 61.956 s
+                  - gridcell [ref=f7e1566]:
+                    - generic [ref=f7e1568]:
+                      - generic [ref=f7e1569]: Completada
+                      - generic [ref=f7e1570]:
+                        - button [ref=f7e1573]:
+                          - generic [aria-hidden] [ref=f7e1576]: 
+                        - button [ref=f7e1577]:
+                          - generic [aria-hidden] [ref=f7e1580]: 
+                - row [ref=f7e1581] [cursor=pointer]:
+                  - gridcell [ref=f7e1582]: Encabezado
+                  - gridcell [ref=f7e1583]: syncDcs
+                  - gridcell [ref=f7e1584]: Basada en el tiempo
+                  - gridcell [ref=f7e1585]: 3 nov 2026, 12:57:51 p.m.
+                  - gridcell [ref=f7e1586]: 31.655 s
+                  - gridcell [ref=f7e1587]:
+                    - generic [ref=f7e1589]:
+                      - generic [ref=f7e1590]: Completada
+                      - generic [ref=f7e1591]:
+                        - button [ref=f7e1594]:
+                          - generic [aria-hidden] [ref=f7e1597]: 
+                        - button [ref=f7e1598]:
+                          - generic [aria-hidden] [ref=f7e1601]: 
+                - row [ref=f7e1602] [cursor=pointer]:
+                  - gridcell [ref=f7e1603]: Encabezado
+                  - gridcell [ref=f7e1604]: syncDcs
+                  - gridcell [ref=f7e1605]: Basada en el tiempo
+                  - gridcell [ref=f7e1606]: 3 nov 2026, 12:52:51 p.m.
+                  - gridcell [ref=f7e1607]: 96.079 s
+                  - gridcell [ref=f7e1608]:
+                    - generic [ref=f7e1610]:
+                      - generic [ref=f7e1611]: Completada
+                      - generic [ref=f7e1612]:
+                        - button [ref=f7e1615]:
+                          - generic [aria-hidden] [ref=f7e1618]: 
+                        - button [ref=f7e1619]:
+                          - generic [aria-hidden] [ref=f7e1622]: 
+                - row [ref=f7e1623] [cursor=pointer]:
+                  - gridcell [ref=f7e1624]: Encabezado
+                  - gridcell [ref=f7e1625]: syncDcs
+                  - gridcell [ref=f7e1626]: Basada en el tiempo
+                  - gridcell [ref=f7e1627]: 3 nov 2026, 12:47:51 p.m.
+                  - gridcell [ref=f7e1628]: 17.883 s
+                  - gridcell [ref=f7e1629]:
+                    - generic [ref=f7e1631]:
+                      - generic [ref=f7e1632]: Completada
+                      - generic [ref=f7e1633]:
+                        - button [ref=f7e1636]:
+                          - generic [aria-hidden] [ref=f7e1639]: 
+                        - button [ref=f7e1640]:
+                          - generic [aria-hidden] [ref=f7e1643]: 
+                - row [ref=f7e1644] [cursor=pointer]:
+                  - gridcell [ref=f7e1645]: Encabezado
+                  - gridcell [ref=f7e1646]: syncDcs
+                  - gridcell [ref=f7e1647]: Basada en el tiempo
+                  - gridcell [ref=f7e1648]: 3 nov 2026, 12:42:51 p.m.
+                  - gridcell [ref=f7e1649]: 9.871 s
+                  - gridcell [ref=f7e1650]:
+                    - generic [ref=f7e1652]:
+                      - generic [ref=f7e1653]: Completada
+                      - generic [ref=f7e1654]:
+                        - button [ref=f7e1657]:
+                          - generic [aria-hidden] [ref=f7e1660]: 
+                        - button [ref=f7e1661]:
+                          - generic [aria-hidden] [ref=f7e1664]: 
+                - row [ref=f7e1665] [cursor=pointer]:
+                  - gridcell [ref=f7e1666]: Encabezado
+                  - gridcell [ref=f7e1667]: syncDcs
+                  - gridcell [ref=f7e1668]: Basada en el tiempo
+                  - gridcell [ref=f7e1669]: 3 nov 2026, 12:37:51 p.m.
+                  - gridcell [ref=f7e1670]: 11.645 s
+                  - gridcell [ref=f7e1671]:
+                    - generic [ref=f7e1673]:
+                      - generic [ref=f7e1674]: Completada
+                      - generic [ref=f7e1675]:
+                        - button [ref=f7e1678]:
+                          - generic [aria-hidden] [ref=f7e1681]: 
+                        - button [ref=f7e1682]:
+                          - generic [aria-hidden] [ref=f7e1685]: 
+                - row [ref=f7e1686] [cursor=pointer]:
+                  - gridcell [ref=f7e1687]: Encabezado
+                  - gridcell [ref=f7e1688]: syncDcs
+                  - gridcell [ref=f7e1689]: Basada en el tiempo
+                  - gridcell [ref=f7e1690]: 3 nov 2026, 12:32:51 p.m.
+                  - gridcell [ref=f7e1691]: 8.501 s
+                  - gridcell [ref=f7e1692]:
+                    - generic [ref=f7e1694]:
+                      - generic [ref=f7e1695]: Completada
+                      - generic [ref=f7e1696]:
+                        - button [ref=f7e1699]:
+                          - generic [aria-hidden] [ref=f7e1702]: 
+                        - button [ref=f7e1703]:
+                          - generic [aria-hidden] [ref=f7e1706]: 
+                - row [ref=f7e1707] [cursor=pointer]:
+                  - gridcell [ref=f7e1708]: Encabezado
+                  - gridcell [ref=f7e1709]: syncDcs
+                  - gridcell [ref=f7e1710]: Basada en el tiempo
+                  - gridcell [ref=f7e1711]: 3 nov 2026, 12:27:51 p.m.
+                  - gridcell [ref=f7e1712]: 12.612 s
+                  - gridcell [ref=f7e1713]:
+                    - generic [ref=f7e1715]:
+                      - generic [ref=f7e1716]: Completada
+                      - generic [ref=f7e1717]:
+                        - button [ref=f7e1720]:
+                          - generic [aria-hidden] [ref=f7e1723]: 
+                        - button [ref=f7e1724]:
+                          - generic [aria-hidden] [ref=f7e1727]: 
+                - row [ref=f7e1728] [cursor=pointer]:
+                  - gridcell [ref=f7e1729]: Encabezado
+                  - gridcell [ref=f7e1730]: syncDcs
+                  - gridcell [ref=f7e1731]: Basada en el tiempo
+                  - gridcell [ref=f7e1732]: 3 nov 2026, 12:22:51 p.m.
+                  - gridcell [ref=f7e1733]: 8.337 s
+                  - gridcell [ref=f7e1734]:
+                    - generic [ref=f7e1736]:
+                      - generic [ref=f7e1737]: Completada
+                      - generic [ref=f7e1738]:
+                        - button [ref=f7e1741]:
+                          - generic [aria-hidden] [ref=f7e1744]: 
+                        - button [ref=f7e1745]:
+                          - generic [aria-hidden] [ref=f7e1748]: 
+                - row [ref=f7e1749] [cursor=pointer]:
+                  - gridcell [ref=f7e1750]: Encabezado
+                  - gridcell [ref=f7e1751]: syncDcs
+                  - gridcell [ref=f7e1752]: Basada en el tiempo
+                  - gridcell [ref=f7e1753]: 3 nov 2026, 12:17:51 p.m.
+                  - gridcell [ref=f7e1754]: 46.618 s
+                  - gridcell [ref=f7e1755]:
+                    - generic [ref=f7e1757]:
+                      - generic [ref=f7e1758]: Completada
+                      - generic [ref=f7e1759]:
+                        - button [ref=f7e1762]:
+                          - generic [aria-hidden] [ref=f7e1765]: 
+                        - button [ref=f7e1766]:
+                          - generic [aria-hidden] [ref=f7e1769]: 
+                - row [ref=f7e1770] [cursor=pointer]:
+                  - gridcell [ref=f7e1771]: Encabezado
+                  - gridcell [ref=f7e1772]: syncDcs
+                  - gridcell [ref=f7e1773]: Basada en el tiempo
+                  - gridcell [ref=f7e1774]: 3 nov 2026, 12:12:51 p.m.
+                  - gridcell [ref=f7e1775]: 59.261 s
+                  - gridcell [ref=f7e1776]:
+                    - generic [ref=f7e1778]:
+                      - generic [ref=f7e1779]: Completada
+                      - generic [ref=f7e1780]:
+                        - button [ref=f7e1783]:
+                          - generic [aria-hidden] [ref=f7e1786]: 
+                        - button [ref=f7e1787]:
+                          - generic [aria-hidden] [ref=f7e1790]: 
+                - row [ref=f7e1791] [cursor=pointer]:
+                  - gridcell [ref=f7e1792]: Encabezado
+                  - gridcell [ref=f7e1793]: syncDcs
+                  - gridcell [ref=f7e1794]: Basada en el tiempo
+                  - gridcell [ref=f7e1795]: 3 nov 2026, 12:07:51 p.m.
+                  - gridcell [ref=f7e1796]: 15.823 s
+                  - gridcell [ref=f7e1797]:
+                    - generic [ref=f7e1799]:
+                      - generic [ref=f7e1800]: Completada
+                      - generic [ref=f7e1801]:
+                        - button [ref=f7e1804]:
+                          - generic [aria-hidden] [ref=f7e1807]: 
+                        - button [ref=f7e1808]:
+                          - generic [aria-hidden] [ref=f7e1811]: 
+                - row [ref=f7e1812] [cursor=pointer]:
+                  - gridcell [ref=f7e1813]: Encabezado
+                  - gridcell [ref=f7e1814]: syncDcs
+                  - gridcell [ref=f7e1815]: Basada en el tiempo
+                  - gridcell [ref=f7e1816]: 3 nov 2026, 12:02:51 p.m.
+                  - gridcell [ref=f7e1817]: 9.716 s
+                  - gridcell [ref=f7e1818]:
+                    - generic [ref=f7e1820]:
+                      - generic [ref=f7e1821]: Completada
+                      - generic [ref=f7e1822]:
+                        - button [ref=f7e1825]:
+                          - generic [aria-hidden] [ref=f7e1828]: 
+                        - button [ref=f7e1829]:
+                          - generic [aria-hidden] [ref=f7e1832]: 
+                - row [ref=f7e1833] [cursor=pointer]:
+                  - gridcell [ref=f7e1834]: Encabezado
+                  - gridcell [ref=f7e1835]: syncDcs
+                  - gridcell [ref=f7e1836]: Basada en el tiempo
+                  - gridcell [ref=f7e1837]: 3 nov 2026, 11:57:51 a.m.
+                  - gridcell [ref=f7e1838]: 11.528 s
+                  - gridcell [ref=f7e1839]:
+                    - generic [ref=f7e1841]:
+                      - generic [ref=f7e1842]: Completada
+                      - generic [ref=f7e1843]:
+                        - button [ref=f7e1846]:
+                          - generic [aria-hidden] [ref=f7e1849]: 
+                        - button [ref=f7e1850]:
+                          - generic [aria-hidden] [ref=f7e1853]: 
+                - row [ref=f7e1854] [cursor=pointer]:
+                  - gridcell [ref=f7e1855]: Encabezado
+                  - gridcell [ref=f7e1856]: syncDcs
+                  - gridcell [ref=f7e1857]: Basada en el tiempo
+                  - gridcell [ref=f7e1858]: 3 nov 2026, 11:52:51 a.m.
+                  - gridcell [ref=f7e1859]: 8.898 s
+                  - gridcell [ref=f7e1860]:
+                    - generic [ref=f7e1862]:
+                      - generic [ref=f7e1863]: Completada
+                      - generic [ref=f7e1864]:
+                        - button [ref=f7e1867]:
+                          - generic [aria-hidden] [ref=f7e1870]: 
+                        - button [ref=f7e1871]:
+                          - generic [aria-hidden] [ref=f7e1874]: 
+                - row [ref=f7e1875] [cursor=pointer]:
+                  - gridcell [ref=f7e1876]: Encabezado
+                  - gridcell [ref=f7e1877]: syncDcs
+                  - gridcell [ref=f7e1878]: Basada en el tiempo
+                  - gridcell [ref=f7e1879]: 3 nov 2026, 11:47:51 a.m.
+                  - gridcell [ref=f7e1880]: 177.54 s
+                  - gridcell [ref=f7e1881]:
+                    - generic [ref=f7e1883]:
+                      - generic [ref=f7e1884]: Completada
+                      - generic [ref=f7e1885]:
+                        - button [ref=f7e1888]:
+                          - generic [aria-hidden] [ref=f7e1891]: 
+                        - button [ref=f7e1892]:
+                          - generic [aria-hidden] [ref=f7e1895]: 
+                - row [ref=f7e1896] [cursor=pointer]:
+                  - gridcell [ref=f7e1897]: Encabezado
+                  - gridcell [ref=f7e1898]: syncDcs
+                  - gridcell [ref=f7e1899]: Basada en el tiempo
+                  - gridcell [ref=f7e1900]: 3 nov 2026, 11:42:51 a.m.
+                  - gridcell [ref=f7e1901]: 20.22 s
+                  - gridcell [ref=f7e1902]:
+                    - generic [ref=f7e1904]:
+                      - generic [ref=f7e1905]: Completada
+                      - generic [ref=f7e1906]:
+                        - button [ref=f7e1909]:
+                          - generic [aria-hidden] [ref=f7e1912]: 
+                        - button [ref=f7e1913]:
+                          - generic [aria-hidden] [ref=f7e1916]: 
+                - row [ref=f7e1917] [cursor=pointer]:
+                  - gridcell [ref=f7e1918]: Encabezado
+                  - gridcell [ref=f7e1919]: syncDcs
+                  - gridcell [ref=f7e1920]: Basada en el tiempo
+                  - gridcell [ref=f7e1921]: 3 nov 2026, 11:37:51 a.m.
+                  - gridcell [ref=f7e1922]: 53.159 s
+                  - gridcell [ref=f7e1923]:
+                    - generic [ref=f7e1925]:
+                      - generic [ref=f7e1926]: Completada
+                      - generic [ref=f7e1927]:
+                        - button [ref=f7e1930]:
+                          - generic [aria-hidden] [ref=f7e1933]: 
+                        - button [ref=f7e1934]:
+                          - generic [aria-hidden] [ref=f7e1937]: 
+                - row [ref=f7e1938] [cursor=pointer]:
+                  - gridcell [ref=f7e1939]: Encabezado
+                  - gridcell [ref=f7e1940]: syncDcs
+                  - gridcell [ref=f7e1941]: Basada en el tiempo
+                  - gridcell [ref=f7e1942]: 3 nov 2026, 11:32:51 a.m.
+                  - gridcell [ref=f7e1943]: 9.12 s
+                  - gridcell [ref=f7e1944]:
+                    - generic [ref=f7e1946]:
+                      - generic [ref=f7e1947]: Completada
+                      - generic [ref=f7e1948]:
+                        - button [ref=f7e1951]:
+                          - generic [aria-hidden] [ref=f7e1954]: 
+                        - button [ref=f7e1955]:
+                          - generic [aria-hidden] [ref=f7e1958]: 
+                - row [ref=f7e1959] [cursor=pointer]:
+                  - gridcell [ref=f7e1960]: Encabezado
+                  - gridcell [ref=f7e1961]: syncDcs
+                  - gridcell [ref=f7e1962]: Basada en el tiempo
+                  - gridcell [ref=f7e1963]: 3 nov 2026, 11:27:51 a.m.
+                  - gridcell [ref=f7e1964]: 52.882 s
+                  - gridcell [ref=f7e1965]:
+                    - generic [ref=f7e1967]:
+                      - generic [ref=f7e1968]: Completada
+                      - generic [ref=f7e1969]:
+                        - button [ref=f7e1972]:
+                          - generic [aria-hidden] [ref=f7e1975]: 
+                        - button [ref=f7e1976]:
+                          - generic [aria-hidden] [ref=f7e1979]: 
+                - row [ref=f7e1980] [cursor=pointer]:
+                  - gridcell [ref=f7e1981]: Encabezado
+                  - gridcell [ref=f7e1982]: syncDcs
+                  - gridcell [ref=f7e1983]: Basada en el tiempo
+                  - gridcell [ref=f7e1984]: 3 nov 2026, 11:22:51 a.m.
+                  - gridcell [ref=f7e1985]: 23.771 s
+                  - gridcell [ref=f7e1986]:
+                    - generic [ref=f7e1988]:
+                      - generic [ref=f7e1989]: Completada
+                      - generic [ref=f7e1990]:
+                        - button [ref=f7e1993]:
+                          - generic [aria-hidden] [ref=f7e1996]: 
+                        - button [ref=f7e1997]:
+                          - generic [aria-hidden] [ref=f7e2000]: 
+                - row [ref=f7e2001] [cursor=pointer]:
+                  - gridcell [ref=f7e2002]: Encabezado
+                  - gridcell [ref=f7e2003]: syncDcs
+                  - gridcell [ref=f7e2004]: Basada en el tiempo
+                  - gridcell [ref=f7e2005]: 3 nov 2026, 11:17:51 a.m.
+                  - gridcell [ref=f7e2006]: 9.219 s
+                  - gridcell [ref=f7e2007]:
+                    - generic [ref=f7e2009]:
+                      - generic [ref=f7e2010]: Completada
+                      - generic [ref=f7e2011]:
+                        - button [ref=f7e2014]:
+                          - generic [aria-hidden] [ref=f7e2017]: 
+                        - button [ref=f7e2018]:
+                          - generic [aria-hidden] [ref=f7e2021]: 
+            - navigation [ref=f7e2022]:
+              - generic [ref=f7e2023]:
+                - generic [ref=f7e2024]: Filas por página
+                - listbox [ref=f7e2025] [cursor=pointer]:
+                  - option [selected] [ref=f7e2026]: "50"
+                  - text: 100 200
+              - generic [ref=f7e2028]:
+                - button [disabled] [ref=f7e2029]:
+                  - generic [aria-hidden] [ref=f7e2032]: 
+                - status [ref=f7e2033]: Página 1 de muchas
+                - button [disabled] [ref=f7e2034]:
+                  - generic [aria-hidden] [ref=f7e2037]: 
+                - button [ref=f7e2038] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f7e2041]: 
+  - generic [ref=f7e640]: Cargando…
+  - generic [ref=f7e641]:
+    - alert
+    - alert
+    - complementary
+    - complementary

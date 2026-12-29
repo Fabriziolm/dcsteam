@@ -1,0 +1,78 @@
+- generic [active] [ref=f16e1]:
+  - iframe [aria-hidden] [ref=f16e2]
+  - generic [ref=f16e3]:
+    - banner [ref=f16e5]:
+      - generic [ref=f16e6]:
+        - generic [ref=f16e7]:
+          - button "Menú principal" [expanded] [ref=f16e8] [cursor=pointer]
+          - link "Google Apps Script" [ref=f16e13] [cursor=pointer]:
+            - /url: /home
+            - generic [ref=f16e15]: Apps Script
+        - generic [ref=f16e16]:
+          - search [ref=f16e23]:
+            - generic [ref=f16e29]:
+              - textbox [disabled] [aria-hidden] [ref=f16e30]
+              - combobox "Buscar" [ref=f16e31]: DCS Sync
+            - button "Borrar búsqueda" [ref=f16e179] [cursor=pointer]
+            - button "Búsqueda" [ref=f16e32] [cursor=pointer]
+          - button "Asistencia" [ref=f16e184] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f16e187]: help_outline
+        - generic [ref=f16e45]:
+          - button "Aplicaciones de Google" [ref=f16e49] [cursor=pointer]
+          - 'button "Cuenta de Google: Fabrizio Lozada M. (teoria.usmp@gmail.com), Suscripción de Google" [ref=f16e55] [cursor=pointer]'
+      - navigation [ref=f16e59]:
+        - menu [ref=f16e60]:
+          - generic [ref=f16e62]:
+            - button "Nuevo proyecto" [ref=f16e64] [cursor=pointer]
+            - generic [ref=f16e188]:
+              - menuitem [ref=f16e189]:
+                - button "Proyectos destacados" [ref=f16e190] [cursor=pointer]:
+                  - generic [ref=f16e193]:
+                    - generic [aria-hidden] [ref=f16e194]: star_outline
+                    - generic [ref=f16e195]: Proyectos destacados
+              - menuitem [ref=f16e196]:
+                - button "Mis proyectos" [ref=f16e197] [cursor=pointer]:
+                  - generic [ref=f16e200]:
+                    - generic [aria-hidden] [ref=f16e201]: folder
+                    - generic [ref=f16e202]: Mis proyectos
+              - menuitem [ref=f16e203]:
+                - button "Todos los proyectos" [ref=f16e204] [cursor=pointer]:
+                  - generic [ref=f16e207]:
+                    - generic [aria-hidden] [ref=f16e208]: folder
+                    - generic [ref=f16e209]: Todos los proyectos
+              - menuitem [ref=f16e210]:
+                - button "Compartido conmigo" [ref=f16e211] [cursor=pointer]:
+                  - generic [ref=f16e214]:
+                    - generic [aria-hidden] [ref=f16e215]: group
+                    - generic [ref=f16e216]: Compartido conmigo
+              - menuitem [ref=f16e217]:
+                - button "Papelera" [ref=f16e218] [cursor=pointer]:
+                  - generic [ref=f16e221]:
+                    - generic [aria-hidden] [ref=f16e222]: delete
+                    - generic [ref=f16e223]: Papelera
+              - menuitem [ref=f16e225]:
+                - button "Mis ejecuciones" [ref=f16e226] [cursor=pointer]
+              - menuitem [ref=f16e238]:
+                - button "Mis activadores" [ref=f16e239] [cursor=pointer]:
+                  - generic [ref=f16e242]:
+                    - generic [aria-hidden] [ref=f16e243]: alarm
+                    - generic [ref=f16e244]: Mis activadores
+              - menuitem [ref=f16e246]:
+                - button "Empezar" [ref=f16e247] [cursor=pointer]:
+                  - generic [ref=f16e250]:
+                    - generic [aria-hidden] [ref=f16e251]: play_circle_outline
+                    - generic [ref=f16e252]: Empezar
+              - menuitem [ref=f16e253]:
+                - button "Configuración" [ref=f16e254] [cursor=pointer]:
+                  - generic [ref=f16e257]:
+                    - generic [aria-hidden] [ref=f16e258]: settings
+                    - generic [ref=f16e259]: Configuración
+              - menuitem [ref=f16e260]:
+                - button "Estado del servicio" [ref=f16e261] [cursor=pointer]:
+                  - generic [ref=f16e264]:
+                    - generic [aria-hidden] [ref=f16e265]: warning_amber
+                    - generic [ref=f16e266]: Estado del servicio
+    - generic [ref=f16e267]:
+      - heading "Resultados de búsqueda" [level=1] [ref=f16e269]
+      - generic [ref=f16e270]: Se está cargando el componente
+  - generic [ref=f16e305]: Resultados de búsqueda - Apps Script

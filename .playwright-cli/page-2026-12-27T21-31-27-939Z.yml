@@ -1,0 +1,130 @@
+- generic [ref=e1]:
+  - alert [ref=e2]
+  - generic [ref=e3]:
+    - complementary [ref=e4]:
+      - navigation "Navegación principal" [ref=e5]:
+        - button "Mi ruta" [ref=e6] [cursor=pointer]
+        - button "Entregas" [ref=e9] [cursor=pointer]
+        - button "Gastos" [ref=e12] [cursor=pointer]
+        - button "Mis horas" [ref=e15] [cursor=pointer]
+        - button "Incidencias" [ref=e18] [cursor=pointer]
+    - generic [ref=e21]:
+      - banner [ref=e22]:
+        - generic [ref=e23]:
+          - textbox "Buscar en DCS" [ref=e27]:
+            - /placeholder: Buscar módulos y herramientas...
+          - button "Abrir guía de uso" [ref=e28]
+          - button [ref=e31] [cursor=pointer]
+          - button "Notificaciones" [ref=e35]
+          - strong [ref=e40]: Chofer
+          - button "Cerrar sesión" [ref=e41] [cursor=pointer]
+      - main [ref=e101]:
+        - generic [ref=e103]:
+          - text: CONTROL DE JORNADA
+          - heading "Mis horas" [level=2] [ref=e104]
+          - paragraph [ref=e105]: Pago estimado y marcaciones del período.
+        - generic [ref=e107]:
+          - text: Período de pago
+          - combobox "Período de pago" [ref=e108]:
+            - option "30 nov. 2026 al 1 ene. 2027" [selected]
+            - option "2 nov. 2026 al 27 nov. 2026"
+        - generic [ref=e110]:
+          - generic [ref=e111]:
+            - text: Pago estimado
+            - heading "S/ 320.25" [level=3] [ref=e112]
+            - generic [ref=e113]: 30 nov. 2026 al 1 ene. 2027 · 5 de 5 semanas
+          - generic [ref=e114]: 1 salida pendiente
+        - generic [ref=e115]:
+          - heading "Jornadas anteriores sin salida" [level=3] [ref=e117]
+          - list [ref=e118]:
+            - listitem [ref=e119]:
+              - strong [ref=e120]: 22 dic. 2026
+              - button "Solicitar corrección" [ref=e121]
+        - group [ref=e122]:
+          - generic "Desglose del pago por semana" [active] [ref=e123] [cursor=pointer]
+          - paragraph [ref=e166]: Marca las semanas que quieras sumar. Se incluyen las jornadas cerradas hasta hoy.
+          - generic [ref=e167]:
+            - generic [ref=e168] [cursor=pointer]:
+              - checkbox "30 nov. 2026 al 6 dic. 2026 0h 0m · S/ 0.00" [checked] [ref=e169]
+              - generic [ref=e170]: 30 nov. 2026 al 6 dic. 2026
+              - strong [ref=e171]: 0h 0m · S/ 0.00
+            - generic [ref=e172] [cursor=pointer]:
+              - checkbox "7 dic. 2026 al 13 dic. 2026 0h 0m · S/ 0.00" [checked] [ref=e173]
+              - generic [ref=e174]: 7 dic. 2026 al 13 dic. 2026
+              - strong [ref=e175]: 0h 0m · S/ 0.00
+            - generic [ref=e176] [cursor=pointer]:
+              - checkbox "14 dic. 2026 al 20 dic. 2026 12h 0m · S/ 144.92" [checked] [ref=e177]
+              - generic [ref=e178]: 14 dic. 2026 al 20 dic. 2026
+              - strong [ref=e179]: 12h 0m · S/ 144.92
+            - generic [ref=e180] [cursor=pointer]:
+              - checkbox "21 dic. 2026 al 27 dic. 2026 13h 0m · S/ 175.33" [checked] [ref=e181]
+              - generic [ref=e182]: 21 dic. 2026 al 27 dic. 2026
+              - strong [ref=e183]: 13h 0m · S/ 175.33
+            - generic [ref=e184] [cursor=pointer]:
+              - checkbox "28 dic. 2026 al 1 ene. 2027 0h 0m · S/ 0.00" [checked] [ref=e185]
+              - generic [ref=e186]: 28 dic. 2026 al 1 ene. 2027
+              - strong [ref=e187]: 0h 0m · S/ 0.00
+          - generic [ref=e188]:
+            - generic [ref=e189]:
+              - generic [ref=e190]: Horas reconocidas
+              - strong [ref=e191]: 25h 0m
+            - generic [ref=e192]:
+              - generic [ref=e193]: Pago por horas
+              - strong [ref=e194]: S/ 260.25
+              - generic [ref=e195]: S/ 10.41 por hora
+            - generic [ref=e196]:
+              - generic [ref=e197]: Almuerzos reconocidos
+              - strong [ref=e198]: 2 · S/ 40.00
+            - generic [ref=e199]:
+              - generic [ref=e200]: Cenas reconocidas
+              - strong [ref=e201]: 1 · S/ 20.00
+            - generic [ref=e202]:
+              - generic [ref=e203]: Horas extra
+              - strong [ref=e204]: 9h 0m
+            - generic [ref=e205]:
+              - generic [ref=e206]: Horas de feriados
+              - strong [ref=e207]: 0h 0m
+          - paragraph [ref=e208]: Se descuentan los descansos registrados. Las horas extra mantienen la tarifa del cargo después de las primeras 8 horas. Por cada jornada cerrada se suman S/ 20 de almuerzo al superar 10 horas netas y otros S/ 20 de cena al superar 12.
+          - group [ref=e209]:
+            - generic "Ver pago estimado por día" [ref=e210]
+        - generic [ref=e124]:
+          - generic [ref=e125]:
+            - generic [ref=e126]:
+              - text: HISTÓRICO IMPORTADO
+              - heading "Horas semanales desde marzo" [level=3] [ref=e127]
+            - generic [ref=e128]: Google Sheets
+          - generic [ref=e129]: Aún no hay horas históricas sincronizadas.
+        - table [ref=e132]:
+          - rowgroup [ref=e133]:
+            - row [ref=e134]:
+              - columnheader "Fecha" [ref=e135]
+              - columnheader "Ingreso" [ref=e136]
+              - columnheader "Salida" [ref=e137]
+              - columnheader "Descanso" [ref=e138]
+              - columnheader "Duración" [ref=e139]
+              - columnheader "Estado" [ref=e140]
+          - rowgroup [ref=e141]:
+            - row [ref=e142]:
+              - cell "2026-12-14" [ref=e143]
+              - cell "06:00 a. m." [ref=e144]
+              - cell "06:30 p. m." [ref=e145]
+              - cell "30 min" [ref=e146]
+              - cell "12h 0m" [ref=e147]
+              - cell "Cerrada" [ref=e148]
+            - row [ref=e150]:
+              - cell "2026-12-21" [ref=e151]
+              - cell "06:00 a. m." [ref=e152]
+              - cell "07:30 p. m." [ref=e153]
+              - cell "30 min" [ref=e154]
+              - cell "13h 0m" [ref=e155]
+              - cell "Cerrada" [ref=e156]
+            - row [ref=e158]:
+              - cell "2026-12-22" [ref=e159]
+              - cell "06:00 a. m." [ref=e160]
+              - cell "—" [ref=e161]
+              - cell "30 min" [ref=e162]
+              - cell "0h 0m" [ref=e163]
+              - cell "Abierta" [ref=e164]
+      - complementary "Avisos del despacho" [ref=e95]:
+        - strong [ref=e99]: Avisos del despacho
+        - button "Configurar" [ref=e100] [cursor=pointer]

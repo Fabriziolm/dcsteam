@@ -54,12 +54,12 @@ import {
   HoursManagement,
   TeamDirectory,
 } from "./workforce-modules";
-import { AttendanceManagement } from "./attendance-management";
+import { AttendanceManagement, type AttendanceSelection } from "./attendance-management";
 import { GpsLive } from "./gps-live";
 import { PwaInstall } from "./pwa-install";
 import { FuelReport } from "./fuel-report";
 import { MonthlyReports, DailyDeliveryRegister, WorkerDailyClientMetrics, WorkerWeeklyServiceSummary } from "./admin-weekly-reports";
-import { ReportingYearPicker, ReportingYearProvider } from "./reporting-year";
+import { ReportingYearPicker, ReportingYearProvider, useReportingYear } from "./reporting-year";
 import { StaffAlertReceiver, StaffAlertsManagement } from "./staff-alerts";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
@@ -993,6 +993,25 @@ function OnboardingGuide({role,onNavigate,onFinish}:{role:Role;onNavigate:(view:
 }
 
 
+function AttendanceWorkspace() {
+  const { year } = useReportingYear();
+  const [view, setView] = useState<"pay" | "attendance">("pay");
+  const [selection, setSelection] = useState<AttendanceSelection>();
+  return <>
+    <nav className="content workspace-switch" aria-label="Marcaciones">
+      <button type="button" className={view === "pay" ? "primary" : "secondary"} aria-pressed={view === "pay"} onClick={() => setView("pay")}>Pagos</button>
+      <button type="button" className={view === "attendance" ? "primary" : "secondary"} aria-pressed={view === "attendance"} onClick={() => { setSelection(undefined); setView("attendance"); }}>Asistencia</button>
+    </nav>
+    <div className="content workspace-panel" hidden={view !== "pay"}>
+      <AdminWorkHoursReport onViewAttendance={item => { setSelection(item); setView("attendance"); }} />
+    </div>
+    {view === "attendance" && <AttendanceManagement
+      key={selection ? `${selection.userId}:${selection.start}:${selection.end}` : year}
+      selection={selection}
+      onClearSelection={() => setSelection(undefined)}
+    />}
+  </>;
+}
 
 function Dashboard({ session }: { session: Session }) {
   const role = roleFromSession(session);
@@ -1045,7 +1064,7 @@ function Dashboard({ session }: { session: Session }) {
     ) : owner && view === "Equipo" ? (
       <TeamManagement />
     ) : owner && view === "Marcaciones" ? (
-      <><AdminWorkHoursReport/><AttendanceManagement /></>
+      <AttendanceWorkspace />
     ) : owner && view === "Alertas al personal" ? (
       <StaffAlertsManagement session={session} />
     ) : operationsManager && view === "Operaciones" ? (

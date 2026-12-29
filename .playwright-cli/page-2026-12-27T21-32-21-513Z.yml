@@ -1,0 +1,85 @@
+- generic [active] [ref=f1e1]:
+  - alert [ref=f1e2]
+  - generic [ref=f1e3]:
+    - complementary [ref=f1e4]:
+      - navigation "Navegación principal" [ref=f1e5]:
+        - button "Mi ruta" [ref=f1e6] [cursor=pointer]
+        - button "Entregas" [ref=f1e9] [cursor=pointer]
+        - button "Gastos" [ref=f1e12] [cursor=pointer]
+        - button "Mis horas" [ref=f1e15] [cursor=pointer]
+        - button "Incidencias" [ref=f1e18] [cursor=pointer]
+    - generic [ref=f1e21]:
+      - banner [ref=f1e22]:
+        - generic [ref=f1e23]:
+          - textbox "Buscar en DCS" [ref=f1e27]:
+            - /placeholder: Buscar módulos y herramientas...
+          - button "Abrir guía de uso" [ref=f1e28]
+          - button [ref=f1e31] [cursor=pointer]
+          - button "Notificaciones" [ref=f1e35]
+          - strong [ref=f1e40]: Auxiliar
+          - button "Cerrar sesión" [ref=f1e41] [cursor=pointer]
+      - main [ref=f1e100]:
+        - generic [ref=f1e102]:
+          - text: CONTROL DE JORNADA
+          - heading "Mis horas" [level=2] [ref=f1e103]
+          - paragraph [ref=f1e104]: Pago estimado y marcaciones del período.
+        - generic [ref=f1e106]:
+          - text: Período de pago
+          - combobox "Período de pago" [ref=f1e107]:
+            - option "30 nov. 2026 al 1 ene. 2027" [selected]
+            - option "2 nov. 2026 al 27 nov. 2026"
+        - generic [ref=f1e109]:
+          - generic [ref=f1e110]:
+            - text: Pago estimado
+            - heading "S/ 255.31" [level=3] [ref=f1e111]
+            - generic [ref=f1e112]: 30 nov. 2026 al 1 ene. 2027 · 5 de 5 semanas
+          - generic [ref=f1e113]: 1 salida pendiente
+        - generic [ref=f1e114]:
+          - heading "Jornadas anteriores sin salida" [level=3] [ref=f1e116]
+          - list [ref=f1e117]:
+            - listitem [ref=f1e118]:
+              - strong [ref=f1e119]: 22 dic. 2026
+              - button "Solicitar corrección" [ref=f1e120]
+        - group [ref=f1e121]:
+          - generic "Desglose del pago por semana" [ref=f1e122] [cursor=pointer]
+        - generic [ref=f1e123]:
+          - generic [ref=f1e124]:
+            - generic [ref=f1e125]:
+              - text: HISTÓRICO IMPORTADO
+              - heading "Horas semanales desde marzo" [level=3] [ref=f1e126]
+            - generic [ref=f1e127]: Google Sheets
+          - generic [ref=f1e128]: Aún no hay horas históricas sincronizadas.
+        - table [ref=f1e131]:
+          - rowgroup [ref=f1e132]:
+            - row [ref=f1e133]:
+              - columnheader "Fecha" [ref=f1e134]
+              - columnheader "Ingreso" [ref=f1e135]
+              - columnheader "Salida" [ref=f1e136]
+              - columnheader "Descanso" [ref=f1e137]
+              - columnheader "Duración" [ref=f1e138]
+              - columnheader "Estado" [ref=f1e139]
+          - rowgroup [ref=f1e140]:
+            - row [ref=f1e141]:
+              - cell "2026-12-14" [ref=f1e142]
+              - cell "06:00 a. m." [ref=f1e143]
+              - cell "06:30 p. m." [ref=f1e144]
+              - cell "30 min" [ref=f1e145]
+              - cell "12h 0m" [ref=f1e146]
+              - cell "Cerrada" [ref=f1e147]
+            - row [ref=f1e149]:
+              - cell "2026-12-21" [ref=f1e150]
+              - cell "06:00 a. m." [ref=f1e151]
+              - cell "07:30 p. m." [ref=f1e152]
+              - cell "30 min" [ref=f1e153]
+              - cell "13h 0m" [ref=f1e154]
+              - cell "Cerrada" [ref=f1e155]
+            - row [ref=f1e157]:
+              - cell "2026-12-22" [ref=f1e158]
+              - cell "06:00 a. m." [ref=f1e159]
+              - cell "—" [ref=f1e160]
+              - cell "30 min" [ref=f1e161]
+              - cell "0h 0m" [ref=f1e162]
+              - cell "Abierta" [ref=f1e163]
+      - complementary "Avisos del despacho" [ref=f1e94]:
+        - strong [ref=f1e98]: Avisos del despacho
+        - button "Configurar" [ref=f1e99] [cursor=pointer]

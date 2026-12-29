@@ -1,0 +1,475 @@
+- generic [active] [ref=e1]:
+  - link "Skip to main content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e3]:
+    - banner:
+      - generic:
+        - generic [ref=e6]:
+          - text: menu
+          - generic [ref=e7]:
+            - link [ref=e8] [cursor=pointer]:
+              - /url: https://developers.google.com/workspace
+              - img "Google Workspace" [ref=e11]
+            - list [ref=e13]:
+              - listitem [ref=e14]:
+                - link [ref=e15] [cursor=pointer]:
+                  - /url: https://developers.google.com/workspace
+                  - heading "GoogleWorkspace" [level=1] [ref=e16]:
+                    - img "Google" [ref=e17]
+                    - text: Workspace
+          - generic [ref=e19]:
+            - navigation "Upper tabs" [ref=e22]:
+              - link "Apps Script, selected" [ref=e24] [cursor=pointer]:
+                - /url: https://developers.google.com/apps-script
+                - text: Apps Script
+              - generic [ref=e25]:
+                - button "Dropdown menu for Extended Navigation" [ref=e26] [cursor=pointer]: arrow_drop_down More
+                - text: arrow_drop_down arrow_drop_down
+            - generic [ref=e30]:
+              - combobox "Search" [ref=e31]
+              - generic [ref=e36]: /
+          - generic "Select your language preference." [ref=e37]:
+            - button "Language" [ref=e38] [cursor=pointer]
+          - link "Sign in" [ref=e42] [cursor=pointer]:
+            - /url: https://developers.google.com/_d/signin?continue=https%3A%2F%2Fdevelopers.google.com%2Fapps-script%2F&prompt=select_account
+        - generic [ref=e44]:
+          - list [ref=e48]:
+            - listitem [ref=e49]:
+              - link "Apps Script" [ref=e50] [cursor=pointer]:
+                - /url: https://developers.google.com/apps-script
+          - navigation "Lower tabs" [ref=e53]:
+            - link "Overview, selected" [ref=e55] [cursor=pointer]:
+              - /url: https://developers.google.com/apps-script
+              - text: Overview
+            - link "Guides" [ref=e57] [cursor=pointer]:
+              - /url: https://developers.google.com/apps-script/overview
+            - link "Reference" [ref=e59] [cursor=pointer]:
+              - /url: https://developers.google.com/apps-script/reference
+            - link "Samples" [ref=e61] [cursor=pointer]:
+              - /url: https://developers.google.com/apps-script/samples
+            - link "Support" [ref=e63] [cursor=pointer]:
+              - /url: https://developers.google.com/apps-script/support
+            - text: arrow_drop_down
+    - generic [ref=e65]:
+      - generic [ref=e66]:
+        - text: filter_list
+        - searchbox "Type to filter" [ref=e67]
+        - text: close
+      - navigation "Side menu" [ref=e68]:
+        - text: arrow_back
+        - generic [ref=e69]:
+          - text: arrow_forward arrow_forward
+          - list [ref=e71]:
+            - listitem
+            - listitem [ref=e72]:
+              - link "Home" [ref=e73] [cursor=pointer]:
+                - /url: /workspace
+            - listitem [ref=e75]:
+              - link "Developer products" [ref=e76] [cursor=pointer]:
+                - /url: /workspace/products
+            - listitem [ref=e78]:
+              - link "Get started" [ref=e79] [cursor=pointer]:
+                - /url: /workspace/guides/get-started
+            - listitem [ref=e81]:
+              - link "Build with AI" [ref=e82] [cursor=pointer]:
+                - /url: /workspace/guides/ai-overview
+            - listitem [ref=e84]:
+              - link "Try it now" [ref=e85] [cursor=pointer]:
+                - /url: /workspace/explore
+            - listitem [ref=e87]:
+              - link "Google Workspace standardized model for agent tools and APIs" [ref=e88] [cursor=pointer]:
+                - /url: /workspace/tools-safety
+            - listitem [ref=e90]:
+              - generic [ref=e91]: Google Workspace apps
+            - listitem [ref=e93]:
+              - link "Admin console" [ref=e94] [cursor=pointer]:
+                - /url: /workspace/admin
+            - listitem [ref=e96]:
+              - link "Cloud Search" [ref=e97] [cursor=pointer]:
+                - /url: /workspace/cloud-search
+            - listitem [ref=e99]:
+              - link "Gmail" [ref=e100] [cursor=pointer]:
+                - /url: /workspace/gmail
+            - listitem [ref=e102]:
+              - link "Google Calendar" [ref=e103] [cursor=pointer]:
+                - /url: /workspace/calendar
+            - listitem [ref=e105]:
+              - link "Google Chat" [ref=e106] [cursor=pointer]:
+                - /url: /workspace/chat
+            - listitem [ref=e108]:
+              - link "Google Classroom" [ref=e109] [cursor=pointer]:
+                - /url: /workspace/classroom
+            - listitem [ref=e111]:
+              - link "Google Docs" [ref=e112] [cursor=pointer]:
+                - /url: /workspace/docs
+            - listitem [ref=e114]:
+              - link "Google Drive" [ref=e115] [cursor=pointer]:
+                - /url: /workspace/drive
+            - listitem [ref=e117]:
+              - link "Google Forms" [ref=e118] [cursor=pointer]:
+                - /url: /workspace/forms
+            - listitem [ref=e120]:
+              - link "Google Keep" [ref=e121] [cursor=pointer]:
+                - /url: /workspace/keep
+            - listitem [ref=e123]:
+              - link "Google Meet" [ref=e124] [cursor=pointer]:
+                - /url: /workspace/meet
+            - listitem [ref=e126]:
+              - link "Google Sheets" [ref=e127] [cursor=pointer]:
+                - /url: /workspace/sheets
+            - listitem [ref=e129]:
+              - link "Google Sites" [ref=e130] [cursor=pointer]:
+                - /url: /workspace/sites
+            - listitem [ref=e132]:
+              - link "Google Slides" [ref=e133] [cursor=pointer]:
+                - /url: /workspace/slides
+            - listitem [ref=e135]:
+              - link "Google Tasks" [ref=e136] [cursor=pointer]:
+                - /url: /workspace/tasks
+            - listitem [ref=e138]:
+              - link "Google Vault" [ref=e139] [cursor=pointer]:
+                - /url: /workspace/vault
+            - listitem [ref=e141]
+            - listitem [ref=e142]:
+              - link "Subscribe to Google Workspace events" [ref=e143] [cursor=pointer]:
+                - /url: /workspace/events
+            - listitem [ref=e145]:
+              - generic [ref=e146]: Extend, automate & share
+            - listitem [ref=e148]:
+              - link "Overview" [ref=e149] [cursor=pointer]:
+                - /url: /workspace/extend
+            - listitem [ref=e151]:
+              - link "Add-ons" [ref=e152] [cursor=pointer]:
+                - /url: /workspace/add-ons
+            - listitem [ref=e154]:
+              - link "Apps Script" [ref=e155] [cursor=pointer]:
+                - /url: /apps-script
+            - listitem [ref=e157]:
+              - link "Chat apps" [ref=e158] [cursor=pointer]:
+                - /url: /workspace/chat/interact-users-overview
+            - listitem [ref=e160]:
+              - link "Drive apps" [ref=e161] [cursor=pointer]:
+                - /url: /workspace/drive/api/guides/about-apps
+            - listitem [ref=e163]:
+              - link "Marketplace" [ref=e164] [cursor=pointer]:
+                - /url: /workspace/marketplace
+            - listitem [ref=e166]:
+              - generic [ref=e167]: Release notes
+            - listitem [ref=e169]:
+              - link "Recent product changes" [ref=e170] [cursor=pointer]:
+                - /url: /workspace/release-notes
+            - listitem [ref=e172]:
+              - link "Index of release notes" [ref=e173] [cursor=pointer]:
+                - /url: /workspace/release-notes/all
+            - listitem [ref=e175]:
+              - generic [ref=e176]: Stay informed
+            - listitem [ref=e178]:
+              - link "Subscribe to our newsletter" [ref=e179] [cursor=pointer]:
+                - /url: /workspace/newsletters
+            - listitem [ref=e181]:
+              - link "Join the Developer Preview Program" [ref=e182] [cursor=pointer]:
+                - /url: /workspace/preview
+            - listitem [ref=e184]:
+              - link "Explore our YouTube channel" [ref=e185] [cursor=pointer]:
+                - /url: /workspace/videos
+            - listitem [ref=e187]:
+              - link "Partner with Google Workspace" [ref=e188] [cursor=pointer]:
+                - /url: /workspace/partners
+            - listitem [ref=e190]:
+              - link "Attend Google Developers events" [ref=e191] [cursor=pointer]:
+                - /url: /events
+    - button "Hide side navigation" [expanded] [ref=e193] [cursor=pointer]:
+      - generic [ref=e194]: chevron_left
+    - generic [ref=e195]:
+      - main [ref=e196]:
+        - generic [ref=e197]:
+          - article [ref=e198]:
+            - navigation: chevron_right chevron_right
+            - generic [ref=e199]:
+              - generic [ref=e203]:
+                - figure [ref=e205]
+                - generic [ref=e208]:
+                  - heading "Automate & extend Google Workspace with simple code." [level=3] [ref=e209]
+                  - generic [ref=e210]:
+                    - paragraph [ref=e211]: Apps Script is a cloud-based JavaScript platform powered by Google Drive that lets you integrate with and automate tasks across Google products.
+                    - generic [ref=e212]:
+                      - link "Sign in" [ref=e213] [cursor=pointer]:
+                        - /url: https://accounts.google.com/ServiceLogin?continue=https://developers.google.com/_d/return%3Fcontinue%3Dhttps%253A%252F%252Fdevelopers.google.com%252Fapps-script
+                      - link "What can Apps Script do?" [ref=e214] [cursor=pointer]:
+                        - /url: /apps-script/overview
+              - heading [level=2] [ref=e219]:
+                - heading "Develop high quality solutions with ease" [level=2] [ref=e220]
+                - 'button "Copy link to this section: Develop high quality solutions with ease" [ref=e221] [cursor=pointer]': link
+              - generic [ref=e224]:
+                - generic [ref=e227]:
+                  - heading [level=3] [ref=e228]:
+                    - link "Automations" [ref=e229] [cursor=pointer]:
+                      - /url: https://developers.google.com/apps-script/guides/menus
+                  - paragraph [ref=e231]: Write code that programmatically performs tasks across Google products. Automations are set in motion by custom menus, buttons, user actions, or a time-based schedule.
+                - generic [ref=e234]:
+                  - heading [level=3] [ref=e235]:
+                    - link "Custom functions" [ref=e236] [cursor=pointer]:
+                      - /url: https://developers.google.com/apps-script/guides/sheets/functions
+                  - paragraph [ref=e238]: Write Google Sheets functions in Apps Script and call them from your spreadsheet just like built-in functions.
+                - generic [ref=e241]:
+                  - heading [level=3] [ref=e242]:
+                    - link "Add-ons" [ref=e243] [cursor=pointer]:
+                      - /url: https://developers.google.com/apps-script/add-ons/overview
+                  - paragraph [ref=e245]: Build an app that automates tasks or connects to third-party services from within Google Workspace. Share your solution with others on the Google Workspace Marketplace.
+                - generic [ref=e248]:
+                  - heading [level=3] [ref=e249]:
+                    - link "Chat apps" [ref=e250] [cursor=pointer]:
+                      - /url: https://developers.google.com/workspace/chat/quickstart/apps-script-app
+                  - paragraph [ref=e252]: Provide a conversational interface that lets Google Chat users interact with services as if the service were a person.
+              - generic [ref=e256]:
+                - iframe [ref=e259]:
+                  - generic [ref=f1e1]:
+                    - generic "YouTube Video Player" [ref=f1e3]
+                    - generic [ref=f1e5]:
+                      - generic:
+                        - generic:
+                          - generic [ref=f1e6] [cursor=pointer]
+                          - button "Play video" [ref=f1e10] [cursor=pointer]
+                          - button "Hide player controls" [ref=f1e12] [cursor=pointer]
+                          - generic [ref=f1e21]:
+                            - generic [ref=f1e22]:
+                              - link "How to Use Gemini 2.5 Flash in Apps Script with Vertex AI" [ref=f1e23] [cursor=pointer]:
+                                - /url: https://www.youtube.com/watch?v=SlJGPx_bRC4
+                              - link "Google Workspace Developers" [ref=f1e24] [cursor=pointer]:
+                                - /url: /channel/UCUcg6az6etU_gRtZVAhBXaw
+                            - generic [ref=f1e26]:
+                              - button [ref=f1e27] [cursor=pointer]
+                              - generic [ref=f1e29]:
+                                - generic: Google Workspace Developers
+                                - generic: 84.9K subscribers
+                - generic [ref=e261]:
+                  - heading "Power your scripts with AI" [level=3] [ref=e262]
+                  - generic [ref=e263]: Discover and try Apps Script samples that help you get started with building AI features using AI models, agents, platforms, and more.
+                  - link "Explore Apps Script samples" [ref=e265] [cursor=pointer]:
+                    - /url: https://developers.google.com/apps-script/samples
+              - generic [ref=e268]:
+                - generic [ref=e271]:
+                  - heading "Vertex AI quickstart" [level=3] [ref=e272]
+                  - generic [ref=e273]: Apps Script's Vertex AI advanced service lets you access and use generative AI models on the Google Cloud Vertex AI platform.
+                  - link "View sample" [ref=e275] [cursor=pointer]:
+                    - /url: https://developers.google.com/apps-script/quickstart/vertex-ai
+                - generic [ref=e278]:
+                  - heading "ADK agent quickstart" [level=3] [ref=e279]
+                  - generic [ref=e280]: Build an agentic Google Chat app using Agent Development Kit (ADK) and Vertex AI Agent Engine.
+                  - link "View sample" [ref=e282] [cursor=pointer]:
+                    - /url: https://developers.google.com/workspace/chat/quickstart-adk-agent
+                - generic [ref=e285]:
+                  - heading "A2A agent quickstart" [level=3] [ref=e286]
+                  - generic [ref=e287]: Build an agentic Google Chat app using Agent2Agent (A2A) and Vertex AI Agent Engine.
+                  - link "View sample" [ref=e289] [cursor=pointer]:
+                    - /url: https://developers.google.com/workspace/chat/quickstart-a2a-agent
+                - generic [ref=e292]:
+                  - heading "Gmail message analyzer" [level=3] [ref=e293]
+                  - generic [ref=e294]: Build an add-on that analyzes and labels Gmail messages with Gemini and Vertex AI.
+                  - link "View sample" [ref=e296] [cursor=pointer]:
+                    - /url: https://developers.google.com/workspace/add-ons/samples/gmail-sentiment-analysis-ai
+                - generic [ref=e299]:
+                  - heading "Travel Concierge agent" [level=3] [ref=e300]
+                  - generic [ref=e301]: Build an AI agent add-on that integrates with ADK and Vertex AI Agent Engine.
+                  - link "View sample" [ref=e303] [cursor=pointer]:
+                    - /url: https://developers.google.com/workspace/add-ons/samples/travel-concierge
+                - generic [ref=e306]:
+                  - heading "Fact-checker custom function" [level=3] [ref=e307]
+                  - generic [ref=e308]: Build a custom function powered by a Vertex AI agent and Gemini model.
+                  - link "View sample" [ref=e310] [cursor=pointer]:
+                    - /url: https://developers.google.com/apps-script/samples/custom-functions/fact-check
+                - generic [ref=e313]:
+                  - heading "ADK agent quickstart" [level=3] [ref=e314]
+                  - generic [ref=e315]: Build an agentic Google Chat app using Agent Development Kit (ADK) and Vertex AI Agent Engine.
+                  - link "View sample" [ref=e317] [cursor=pointer]:
+                    - /url: https://developers.google.com/workspace/chat/quickstart-adk-agent
+                - generic [ref=e320]:
+                  - heading "A2A agent quickstart" [level=3] [ref=e321]
+                  - generic [ref=e322]: Build an agentic Google Chat app using Agent2Agent (A2A) and Vertex AI Agent Engine.
+                  - link "View sample" [ref=e324] [cursor=pointer]:
+                    - /url: https://developers.google.com/workspace/chat/quickstart-a2a-agent
+                - generic [ref=e327]:
+                  - heading "A2UI agent quickstart" [level=3] [ref=e328]
+                  - generic [ref=e329]: Build an agentic Google Chat app using Agent2UI (A2UI) and Vertex AI Agent Engine.
+                  - link "View sample" [ref=e331] [cursor=pointer]:
+                    - /url: https://developers.google.com/workspace/chat/quickstart-a2ui-agent
+                - generic [ref=e334]:
+                  - heading "Vertex AI service" [level=3] [ref=e335]
+                  - generic [ref=e336]: Apps Script's Vertex AI advanced service lets you access and use generative AI models on the Google Cloud Vertex AI platform.
+                  - link "View sample" [ref=e338] [cursor=pointer]:
+                    - /url: https://developers.google.com/apps-script/advanced/vertex-ai
+                - generic [ref=e341]:
+                  - heading "Gemini Enterprise agent quickstart" [level=3] [ref=e342]
+                  - generic [ref=e343]: Build an agentic Google Chat app using Gemini Enterprise.
+                  - link "View sample" [ref=e345] [cursor=pointer]:
+                    - /url: https://developers.google.com/workspace/chat/quickstart-ge-agent
+                - generic [ref=e348]:
+                  - heading "Gemini Enterprise Agents" [level=3] [ref=e349]
+                  - generic [ref=e350]: Build Gemini Enterprise agents that are tightly integrated with Workspace data stores, APIs, and Chat apps.
+                  - link "View codelab" [ref=e352] [cursor=pointer]:
+                    - /url: //codelabs.developers.google.com/ge-gws-agents
+                - generic [ref=e355]:
+                  - heading "Vertex AI Agents" [level=3] [ref=e356]
+                  - generic [ref=e357]: Build Vertex AI agents that are tightly integrated with Workspace data stores, APIs, and Chat apps.
+                  - link "View codelab" [ref=e359] [cursor=pointer]:
+                    - /url: //codelabs.developers.google.com/vertexai-gws-agents
+              - table [ref=e367]:
+                - rowgroup [ref=e368]:
+                  - row [ref=e369]:
+                    - cell [ref=e370]
+                    - cell "Want to see Apps Script in action? The Google Workspace Developers channel offers videos about tips, tricks, and the latest features. Subscribe now" [ref=e372]:
+                      - generic [ref=e373]: Want to see Apps Script in action?
+                      - generic [ref=e374]: The Google Workspace Developers channel offers videos about tips, tricks, and the latest features.
+                      - link "Subscribe now" [ref=e376] [cursor=pointer]:
+                        - /url: https://www.youtube.com/channel/UCUcg6az6etU_gRtZVAhBXaw
+              - generic [ref=e379]:
+                - generic [ref=e382]:
+                  - heading [level=3] [ref=e383]:
+                    - link "Release notes" [ref=e384] [cursor=pointer]:
+                      - /url: https://developers.google.com/apps-script/releases
+                  - generic [ref=e385]: Learn what's new in Apps Script.
+                  - link "View release notes" [ref=e387] [cursor=pointer]:
+                    - /url: https://developers.google.com/apps-script/releases
+                - generic [ref=e390]:
+                  - heading [level=3] [ref=e391]:
+                    - link "Support" [ref=e392] [cursor=pointer]:
+                      - /url: https://developers.google.com/apps-script/support
+                  - generic [ref=e393]: Ask a question, file a bug, or request a feature.
+                  - link "Get help" [ref=e395] [cursor=pointer]:
+                    - /url: https://developers.google.com/apps-script/support
+                - generic [ref=e398]:
+                  - heading [level=3] [ref=e399]:
+                    - link "REST API" [ref=e400] [cursor=pointer]:
+                      - /url: https://developers.google.com/apps-script/api/concepts
+                  - generic [ref=e401]: Manage your script projects programmatically.
+                  - link "Use the REST API" [ref=e403] [cursor=pointer]:
+                    - /url: https://developers.google.com/apps-script/api/concepts
+          - generic [ref=e404]:
+            - paragraph [ref=e405]:
+              - text: Except as otherwise noted, the content of this page is licensed under the
+              - link "Creative Commons Attribution 4.0 License" [ref=e406] [cursor=pointer]:
+                - /url: https://creativecommons.org/licenses/by/4.0/
+              - text: ", and code samples are licensed under the"
+              - link "Apache 2.0 License" [ref=e407] [cursor=pointer]:
+                - /url: https://www.apache.org/licenses/LICENSE-2.0
+              - text: . For details, see the
+              - link "Google Developers Site Policies" [ref=e408] [cursor=pointer]:
+                - /url: https://developers.google.com/site-policies
+              - text: . Java is a registered trademark of Oracle and/or its affiliates.
+            - paragraph [ref=e409]: Last updated 2026-10-09 UTC.
+      - navigation "Promotions" [ref=e411]:
+        - list [ref=e412]:
+          - listitem [ref=e413]:
+            - link [ref=e414] [cursor=pointer]:
+              - /url: https://developers.googleblog.com/search/?query=Google+Workspace
+              - img "Blog" [ref=e416]
+              - text: Blog
+            - generic [ref=e417]: Read the Google Workspace Developers blog
+          - listitem [ref=e418]:
+            - link [ref=e419] [cursor=pointer]:
+              - /url: http://stackoverflow.com/questions/tagged/google-apps-script
+              - img "Stack Overflow" [ref=e421]
+              - text: Stack Overflow
+            - generic [ref=e422]: Ask a question under the google-apps-script tag
+          - listitem [ref=e423]:
+            - link [ref=e424] [cursor=pointer]:
+              - /url: /apps-script/samples
+              - img "Code Samples" [ref=e426]
+              - text: Code Samples
+            - generic [ref=e427]: Explore our code samples or copy them to build your own
+          - listitem [ref=e428]:
+            - link [ref=e429] [cursor=pointer]:
+              - /url: https://www.youtube.com/channel/UCUcg6az6etU_gRtZVAhBXaw
+              - img "Videos" [ref=e431]
+              - text: Videos
+            - generic [ref=e432]: Watch Apps Script tutorials
+      - navigation "Footer links" [ref=e434]:
+        - list [ref=e435]:
+          - listitem [ref=e436]:
+            - heading "Google Workspace for Developers" [level=3] [ref=e437]
+            - list [ref=e438]:
+              - listitem [ref=e439]:
+                - link "Platform overview" [ref=e440] [cursor=pointer]:
+                  - /url: /workspace
+              - listitem [ref=e441]:
+                - link "Developer products" [ref=e442] [cursor=pointer]:
+                  - /url: /workspace/products
+              - listitem [ref=e443]:
+                - link "Release notes" [ref=e444] [cursor=pointer]:
+                  - /url: /workspace/release-notes
+              - listitem [ref=e445]:
+                - link "Developer support" [ref=e446] [cursor=pointer]:
+                  - /url: /workspace/support
+              - listitem [ref=e447]:
+                - link "Terms of Service" [ref=e448] [cursor=pointer]:
+                  - /url: /workspace/terms
+          - listitem [ref=e449]:
+            - heading "Tools" [level=3] [ref=e450]
+            - list [ref=e451]:
+              - listitem [ref=e452]:
+                - link "Admin console" [ref=e453] [cursor=pointer]:
+                  - /url: https://admin.google.com/
+              - listitem [ref=e454]:
+                - link "Apps Script Dashboard" [ref=e455] [cursor=pointer]:
+                  - /url: https://script.google.com/
+              - listitem [ref=e456]:
+                - link "Google Cloud console" [ref=e457] [cursor=pointer]:
+                  - /url: https://console.cloud.google.com/workspace-api
+              - listitem [ref=e458]:
+                - link "APIs Explorer" [ref=e459] [cursor=pointer]:
+                  - /url: /workspace/explore
+          - listitem [ref=e460]:
+            - heading "Connect" [level=3] [ref=e461]
+            - list [ref=e462]:
+              - listitem [ref=e463]:
+                - link "Blog" [ref=e464] [cursor=pointer]:
+                  - /url: https://developers.googleblog.com/search/?query=Google+Workspace
+              - listitem [ref=e465]:
+                - link "Newsletter" [ref=e466] [cursor=pointer]:
+                  - /url: /workspace/newsletters
+              - listitem [ref=e467]:
+                - link "X (Twitter)" [ref=e468] [cursor=pointer]:
+                  - /url: https://twitter.com/workspacedevs
+              - listitem [ref=e469]:
+                - link "YouTube" [ref=e470] [cursor=pointer]:
+                  - /url: https://www.youtube.com/channel/UCUcg6az6etU_gRtZVAhBXaw
+      - generic [ref=e472]:
+        - navigation "Other Google Developers websites" [ref=e473]:
+          - link [ref=e474] [cursor=pointer]:
+            - /url: https://developers.google.com/
+            - img "Google Developers" [ref=e476]
+          - list [ref=e477]:
+            - listitem [ref=e478]:
+              - link "Android" [ref=e479] [cursor=pointer]:
+                - /url: //developer.android.com
+            - listitem [ref=e480]:
+              - link "Chrome" [ref=e481] [cursor=pointer]:
+                - /url: //developer.chrome.com/home
+            - listitem [ref=e482]:
+              - link "Firebase" [ref=e483] [cursor=pointer]:
+                - /url: //firebase.google.com
+            - listitem [ref=e484]:
+              - link "Google Cloud Platform" [ref=e485] [cursor=pointer]:
+                - /url: //cloud.google.com
+            - listitem [ref=e486]:
+              - link "Google AI" [ref=e487] [cursor=pointer]:
+                - /url: //ai.google.dev/
+            - listitem [ref=e488]:
+              - link "All products" [ref=e489] [cursor=pointer]:
+                - /url: /products
+        - navigation "Utility links" [ref=e490]:
+          - list [ref=e491]:
+            - listitem [ref=e492]:
+              - link "Terms" [ref=e493] [cursor=pointer]:
+                - /url: /terms/site-terms
+            - listitem [ref=e494]:
+              - text: "|"
+              - link "Privacy" [ref=e495] [cursor=pointer]:
+                - /url: //policies.google.com/privacy
+            - text: "|"
+          - generic "Select your language preference." [ref=e496]:
+            - button "Language" [ref=e497] [cursor=pointer]
+      - toolbar "Side panel menu" [ref=e501]:
+        - button "Info" [ref=e502] [cursor=pointer]
+        - button "Chat" [ref=e508] [cursor=pointer]
+        - button "API" [ref=e514] [cursor=pointer]

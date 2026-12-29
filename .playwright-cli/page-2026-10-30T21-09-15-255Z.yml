@@ -1,0 +1,42 @@
+- generic [ref=f3e1]:
+  - generic [ref=f3e3]:
+    - generic [ref=f3e4]:
+      - generic [aria-hidden] [ref=f3e6]:
+        - generic [ref=f3e7]: Loading
+        - progressbar [aria-hidden] [ref=f3e8]
+      - main [ref=f3e15]:
+        - generic [ref=f3e20]:
+          - heading "Sign in" [level=1] [ref=f3e21]
+          - generic [ref=f3e22]: Use your Google Account
+        - generic [ref=f3e25]:
+          - generic [ref=f3e30]:
+            - generic [ref=f3e35]:
+              - textbox "Email or phone" [active] [ref=f3e36]
+              - generic [aria-hidden]: Email or phone
+            - button "Forgot email?" [ref=f3e40] [cursor=pointer]
+          - generic [ref=f3e43]:
+            - text: Not your computer? Use Guest mode to sign in privately.
+            - link "Learn more about using Guest mode (external, opens in a new window)" [ref=f3e44] [cursor=pointer]:
+              - /url: https://support.google.com/chrome/answer/6130773?hl=en-US
+              - text: Learn more about using Guest mode
+        - generic [ref=f3e46]:
+          - button "Next" [ref=f3e50]
+          - button "Create account" [ref=f3e59]
+    - contentinfo [ref=f3e66]:
+      - combobox "Change language English (United States)" [ref=f3e70] [cursor=pointer]:
+        - generic [aria-hidden]:
+          - generic: English (United States)
+      - list [ref=f3e72]:
+        - listitem [ref=f3e73]:
+          - link "Open Google Account Help Center (external, opens in a new window)" [ref=f3e74] [cursor=pointer]:
+            - /url: https://support.google.com/accounts?hl=en-US&p=account_iph
+            - text: Help
+        - listitem [ref=f3e75]:
+          - link "Privacy Policy (external, opens in a new window)" [ref=f3e76] [cursor=pointer]:
+            - /url: https://accounts.google.com/TOS?loc=PE&hl=en-US&privacy=true
+            - text: Privacy
+        - listitem [ref=f3e77]:
+          - link "Google Terms of Service (external, opens in a new window)" [ref=f3e78] [cursor=pointer]:
+            - /url: https://accounts.google.com/TOS?loc=PE&hl=en-US
+            - text: Terms
+  - iframe [ref=f3e79]
