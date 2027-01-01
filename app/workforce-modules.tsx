@@ -18,7 +18,8 @@ import {
 } from "@phosphor-icons/react";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { formatPayMinutes, getWorkerPayPeriod, limaDate, payDateLabel, summarizeWorkerPay, workerPayPeriods, type PayAdjustment } from "../lib/worker-pay-period";
+import { formatPayMinutes, payDateLabel, summarizeWorkerPay, type PayAdjustment } from "../lib/worker-pay-period";
+import { usePayCalendar } from "./use-pay-calendar";
 import { useReportingYear, yearRange } from "./reporting-year";
 
 type Finding = {
@@ -278,49 +279,51 @@ export function FindingsManagement({
 }
 
 export function HoursManagement({role,userId}:{role:"Chofer"|"Auxiliar";userId:string}) {
-  const today = limaDate();
-  const [periodStart, setPeriodStart] = useState(() => getWorkerPayPeriod(today).start);
-  const workerPayPeriod = useMemo(() => getWorkerPayPeriod(periodStart), [periodStart]);
+  const calendar = usePayCalendar(userId);
+  const { today, period: workerPayPeriod } = calendar;
+  const periodStart = workerPayPeriod.start;
+  const settlement = calendar.paid.get(userId);
+  const through = settlement?.period_end ?? today;
+  const excluded = calendar.excluded.has(userId);
   const workerPayWeeks = workerPayPeriod.weeks;
   const [adjustmentMinutes, setAdjustmentMinutes] = useState(0);
   const [workerName, setWorkerName] = useState("");
-  const [rows, setRows] = useState<Entry[]>([]),
-    [payRows,setPayRows]=useState<Entry[]>([]),
+  const [payRows,setPayRows]=useState<Entry[]>([]),
     [holidays,setHolidays]=useState<Holiday[]>([]),
     [importedHours,setImportedHours]=useState<ImportedWorkHour[]>([]),
-    [selectedWeeks,setSelectedWeeks]=useState<string[]>(() => workerPayWeeks.map(week => week.start)),
+    [selectedWeeks,setSelectedWeeks]=useState<string[]>([]),
     [loading, setLoading] = useState(true),
     [historyError, setHistoryError] = useState(""),
-    [error, setError] = useState("");
+    [payError, setError] = useState("");
+  const error = calendar.error || payError;
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || calendar.loading) return;
     let cancelled = false;
     setLoading(true);
+    setSelectedWeeks(workerPayPeriod.weeks.map(week => week.start));
     void Promise.all([
-      supabase.from("time_entries").select("id,work_date,clock_in,clock_out,break_minutes,status,notes").eq("user_id",userId).order("work_date", { ascending: false }).limit(100),
-      supabase.from("time_entries").select("id,work_date,clock_in,clock_out,break_minutes,status,notes").eq("user_id",userId).gte("work_date",workerPayPeriod.start).lte("work_date",workerPayPeriod.end),
+      supabase.from("time_entries").select("id,work_date,clock_in,clock_out,break_minutes,status,notes").eq("user_id",userId).gte("work_date",workerPayPeriod.start).lte("work_date",workerPayPeriod.end).order("work_date", { ascending: false }),
       supabase.from("holidays").select("holiday_date,name,credited_hours").eq("active",true).gte("holiday_date",workerPayPeriod.start).lte("holiday_date",workerPayPeriod.end),
       supabase.from("imported_work_hours").select("id,user_id,worker_label,week_start,worked_minutes,source_value").eq("user_id",userId).order("week_start",{ascending:false}),
       supabase.from("pay_period_adjustments").select("minutes").eq("user_id", userId).eq("period_start", periodStart).maybeSingle(),
       supabase.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
-    ]).then(([r,pay,h,imported,adjustment,profile]) => {
+    ]).then(([pay,h,imported,adjustment,profile]) => {
       if (cancelled) return;
       setError(pay.error?.message || h.error?.message || adjustment.error?.message || "");
       setAdjustmentMinutes(adjustment.data?.minutes ?? 0);
       setWorkerName(profile.data?.full_name || "");
-      setHistoryError(r.error?.message || imported.error?.message || "");
-      setRows((r.data || []) as Entry[]);
+      setHistoryError(imported.error?.message || "");
       setPayRows((pay.data || []) as Entry[]);
       setHolidays((h.data || []) as Holiday[]);
       setImportedHours((imported.data || []) as ImportedWorkHour[]);
-        setLoading(false);
-      });
+      setLoading(false);
+    });
     return () => { cancelled = true; };
-  }, [userId, workerPayPeriod, periodStart]);
+  }, [userId, workerPayPeriod, periodStart, calendar.loading]);
 
   const weekly = useMemo(
-    () => summarizeWorkerPay(payRows, holidays, role, workerPayWeeks.filter(week => selectedWeeks.includes(week.start)), today, adjustmentMinutes),
-    [payRows, holidays, role, selectedWeeks, today, workerPayWeeks, adjustmentMinutes],
+    () => summarizeWorkerPay(payRows, holidays, role, workerPayWeeks.filter(week => selectedWeeks.includes(week.start)), through, adjustmentMinutes),
+    [payRows, holidays, role, selectedWeeks, through, workerPayWeeks, adjustmentMinutes],
   );
   const toggleWeek = (start: string) => setSelectedWeeks(current =>
     current.includes(start) ? current.filter(value => value !== start) : [...current, start],
@@ -330,8 +333,8 @@ export function HoursManagement({role,userId}:{role:"Chofer"|"Auxiliar";userId:s
     ...payRows.map(row => row.work_date),
     ...holidays.map(row => row.holiday_date),
   ])].sort().flatMap(date => {
-    if (date > today || !selectedRanges.some(week => date >= week.start && date <= week.end)) return [];
-    const result = summarizeWorkerPay(payRows, holidays, role, [{ start: date, end: date }], today);
+    if (date > through || !selectedRanges.some(week => date >= week.start && date <= week.end)) return [];
+    const result = summarizeWorkerPay(payRows, holidays, role, [{ start: date, end: date }], through);
     return result.days || result.pendingDays || result.holidayMinutes ? [{ date, ...result }] : [];
   });
   return (
@@ -350,32 +353,35 @@ export function HoursManagement({role,userId}:{role:"Chofer"|"Auxiliar";userId:s
         </div>
       )}
       <section className="panel billing-period-filter worker-pay-period"><label>Período de pago<select value={periodStart} onChange={event => {
-        const period = getWorkerPayPeriod(event.target.value);
         setLoading(true);
-        setPeriodStart(period.start);
-        setSelectedWeeks(period.weeks.map(week => week.start));
-      }}>{workerPayPeriods(today).map(period => <option value={period.start} key={period.start}>{period.label}</option>)}</select></label></section>
-      {!loading && !error && <section className="panel weekly-pay-detail pay-estimate">
+        calendar.selectPeriod(event.target.value);
+      }}>{calendar.periods.map(period => <option value={period.start} key={period.start}>{period.label}</option>)}</select></label></section>
+      {!loading && !calendar.loading && !error && !excluded && <section className="panel weekly-pay-detail pay-estimate">
         <div className="panel-title">
-          <div aria-live="polite"><span>Pago estimado</span><h3>S/ {weekly.totalPay.toFixed(2)}</h3><small>{formatPayMinutes(weekly.recognizedMinutes)} · {selectedWeeks.length} de {workerPayWeeks.length} semanas</small></div>
+          <div aria-live="polite">
+            <span>{settlement ? "Pago realizado" : "Pago estimado"}</span>
+            <h3>S/ {(settlement?.amount_paid ?? weekly.totalPay).toFixed(2)}</h3>
+            {settlement ? <small>Pagado el {payDateLabel(settlement.paid_on)} · Saldo S/ 0.00</small>
+              : <small>{formatPayMinutes(weekly.recognizedMinutes)} · {selectedWeeks.length} de {workerPayWeeks.length} semanas</small>}
+          </div>
           {weekly.pendingDays > 0 && <b className="status amber-status">{weekly.pendingDays} {weekly.pendingDays === 1 ? "salida pendiente" : "salidas pendientes"}</b>}
         </div>
         {weekly.adjustmentMinutes > 0 && <div className="pay-adjustment">
           <div><strong>Adicional por corrección</strong><b>+ S/ {weekly.adjustmentPay.toFixed(2)}</b></div>
           <p>{formatPayMinutes(weekly.adjustmentMinutes)} a S/ {formatHourlyRate(weekly.rate)} por hora</p>
-          <small>Ya está incluido en el pago estimado. Se suma una sola vez al período y no modifica tus marcaciones ni tus comidas.</small>
+          <small>Ya está incluido en el pago. Se suma una sola vez al período y no modifica tus marcaciones ni tus comidas.</small>
         </div>}
       </section>}
       <PendingAttendanceCorrections userId={userId} today={today} />
-      {!loading && !error && <details className="panel weekly-pay-detail worker-disclosure">
+      {!loading && !calendar.loading && !error && !excluded && <details className="panel weekly-pay-detail worker-disclosure">
         <summary>Desglose del pago por semana</summary>
-        <p className="report-description">Marca las semanas que quieras sumar. Se incluyen las jornadas cerradas hasta hoy.{weekly.adjustmentMinutes > 0 && " El adicional del período se mantiene al cambiar la selección."}</p>
+        <p className="report-description">{settlement ? "El pago está cerrado. El desglose incluye los feriados del período." : "Marca las semanas que quieras sumar. Se incluyen las jornadas cerradas hasta hoy."}{weekly.adjustmentMinutes > 0 && " El adicional se suma una sola vez al período."}</p>
         <div className="week-options">
           {workerPayWeeks.map(week => {
             const selected = selectedWeeks.includes(week.start);
-            const summary = summarizeWorkerPay(payRows, holidays, role, [week], today);
+            const summary = summarizeWorkerPay(payRows, holidays, role, [week], through);
             return <label className={selected ? "selected" : ""} key={week.start}>
-              <input type="checkbox" checked={selected} onChange={() => toggleWeek(week.start)} />
+              <input type="checkbox" checked={selected} disabled={Boolean(settlement)} onChange={() => toggleWeek(week.start)} />
               <span>{payDateLabel(week.start)} al {payDateLabel(week.end)}</span>
               <strong>{Math.floor(summary.recognizedMinutes / 60)}h {summary.recognizedMinutes % 60}m · S/ {summary.totalPay.toFixed(2)}</strong>
             </label>;
@@ -431,7 +437,8 @@ export function HoursManagement({role,userId}:{role:"Chofer"|"Auxiliar";userId:s
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => {
+                {!payRows.length && !error && <tr><td colSpan={6}>Sin marcaciones en este período.</td></tr>}
+                {payRows.map((r) => {
                   const duration =
                     r.clock_in && r.clock_out
                       ? Math.max(
@@ -497,17 +504,17 @@ function LegacyAdminWorkHoursReport(){
 }
 
 export function AdminWorkHoursReport({ onViewAttendance }: { onViewAttendance: (selection: AttendanceSelection) => void }) {
-  const today = limaDate();
-  const [periodStart, setPeriodStart] = useState(() => getWorkerPayPeriod(today).start);
-  const period = useMemo(() => getWorkerPayPeriod(periodStart), [periodStart]);
+  const calendar = usePayCalendar();
+  const { today, period } = calendar;
   const [staff, setStaff] = useState<AdminStaff[]>([]);
   const [adjustments, setAdjustments] = useState<PayAdjustment[]>([]);
   const [rows, setRows] = useState<AdminAttendance[]>([]);
   const [holidays, setHolidays] = useState<Holiday[]>([]);
-  const [error, setError] = useState("");
+  const [payError, setError] = useState("");
+  const error = calendar.error || payError;
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || calendar.loading) return;
     let cancelled = false;
     const client = supabase;
     const load = async () => {
@@ -528,28 +535,31 @@ export function AdminWorkHoursReport({ onViewAttendance }: { onViewAttendance: (
     void load();
     const channel = client.channel("admin-pay-period").on("postgres_changes", { event: "*", schema: "public", table: "time_entries" }, () => void load()).on("postgres_changes", { event: "*", schema: "public", table: "holidays" }, () => void load()).subscribe();
     return () => { cancelled = true; void client.removeChannel(channel); };
-  }, [period]);
+  }, [period, calendar.loading]);
   const payroll = staff.flatMap(person => {
     if (person.role !== "Chofer" && person.role !== "Auxiliar") return [];
+    if (calendar.excluded.has(person.id)) return [];
+    const settlement = calendar.paid.get(person.id);
     const entries = rows.filter(row => row.user_id === person.id);
     const minutes = adjustments.find(item => item.user_id === person.id)?.minutes ?? 0;
-    if (!person.active && !entries.length && !minutes) return [];
-    return [{ person, ...summarizeWorkerPay(entries, holidays, person.role, period.weeks, today, minutes) }];
+    if (!person.active && !entries.length && !minutes && !settlement) return [];
+    return [{ person, settlement, ...summarizeWorkerPay(entries, holidays, person.role, period.weeks, settlement?.period_end ?? today, minutes) }];
   });
   return <section className="panel admin-hours-report">
     <div className="panel-title"><div><h3>Pago por semanas</h3><p>{period.weeks.length} semanas · {period.label}</p></div></div>
-    <div className="admin-hours-controls"><label>Período de pago<select value={periodStart} onChange={event => { setLoading(true); setPeriodStart(event.target.value); }}>
-      {workerPayPeriods(today).map(item => <option key={item.start} value={item.start}>{item.label}</option>)}
+    <div className="admin-hours-controls"><label>Período de pago<select value={period.start} onChange={event => { setLoading(true); calendar.selectPeriod(event.target.value); }}>
+      {calendar.periods.map(item => <option key={item.start} value={item.start}>{item.label}</option>)}
     </select></label></div>
     {["2026-11-30", "2027-01-04"].includes(period.start) && <p className="report-description">
       Los días 2 y 3 de enero quedan fuera de estos cortes. Si hay marcaciones en esas fechas, revísalas antes de liquidar.
     </p>}
-    {loading ? <p>Cargando marcaciones…</p> : error ? <p className="module-error">{error}</p> : <>
+    {loading || calendar.loading ? <p>Cargando marcaciones…</p> : error ? <p className="module-error">{error}</p> : <>
       {payroll.length ? <div className="individual-pay-grid">
         {payroll.map(row => <article className="individual-pay" key={row.person.id}>
           <h4>{row.person.full_name || row.person.email || "Trabajador"}</h4>
           <p>{row.person.role}</p>
-          <div><span>Pago estimado</span> <strong>S/ {row.totalPay.toFixed(2)}</strong></div>
+          <div><span>{row.settlement ? "Pago realizado" : "Pago estimado"}</span> <strong>S/ {(row.settlement?.amount_paid ?? row.totalPay).toFixed(2)}</strong></div>
+          {row.settlement && <small>Pagado el {payDateLabel(row.settlement.paid_on)} · Saldo S/ 0.00</small>}
           <small>{Math.floor(row.recognizedMinutes / 60)} h {row.recognizedMinutes % 60} min reconocidos</small>
           {row.adjustmentMinutes > 0 && <small>Incluye {formatPayMinutes(row.adjustmentMinutes)} de corrección (+ S/ {row.adjustmentPay.toFixed(2)})</small>}
           <small>{row.lunches} almuerzo{row.lunches === 1 ? "" : "s"} (S/ {row.lunchPay.toFixed(2)})</small>

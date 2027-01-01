@@ -77,10 +77,12 @@ export function AttendanceManagement({ selection, onClearSelection }: {
   const [loading, setLoading] = useState(true);
   const [openingPhoto, setOpeningPhoto] = useState("");
   const [reviewingCorrection, setReviewingCorrection] = useState("");
-  const [report, setReport] = useState({
-    start: selection?.start ?? range.start,
-    end: selection?.end ?? (today < range.end ? today : range.end),
-  });
+  const reportStart = selection?.start ?? (year === 2027 && today >= "2027-01-04" ? "2027-01-04" : range.start);
+  const reportEnd = selection?.end ?? (today < range.start ? range.start : today < range.end ? today : range.end);
+  const [report, setReport] = useState({ start: reportStart, end: reportEnd });
+  useEffect(() => {
+    setReport({ start: reportStart, end: reportEnd });
+  }, [reportStart, reportEnd]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 

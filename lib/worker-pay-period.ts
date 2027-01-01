@@ -35,6 +35,24 @@ export function workerPayPeriods(date: string) {
   return periods.reverse();
 }
 
+export type PaySettlement = {
+  user_id: string;
+  period_start: string;
+  period_end: string;
+  paid_on: string;
+  amount_paid: number;
+};
+
+export function openWorkerPayPeriod(today: string, settlements: readonly PaySettlement[]) {
+  const current = getWorkerPayPeriod(today);
+  const settled = settlements.some(row => row.period_start === current.start
+    && row.period_end === current.end && row.paid_on <= today);
+  if (!settled) return current;
+  // El cierre puede incluir un feriado pagado por adelantado. La siguiente
+  // semana empieza el lunes incluso cuando el corte anterior termina un viernes.
+  return getWorkerPayPeriod(addDays(current.weeks[current.weeks.length - 1].start, 7));
+}
+
 type Attendance = {
   work_date: string;
   clock_in: string | null;
@@ -50,7 +68,7 @@ export type PayAdjustment = { user_id: string; minutes: number };
 export function formatPayMinutes(minutes: number) {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(" ") || "0 min";
+  return [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(" ") || "0 h";
 }
 
 const mealAmount = 20;

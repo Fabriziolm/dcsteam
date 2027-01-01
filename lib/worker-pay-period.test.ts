@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { summarizeWorkerPay } from "./worker-pay-period";
+import { getWorkerPayPeriod, openWorkerPayPeriod, summarizeWorkerPay, workerPayPeriods } from "./worker-pay-period";
 
 const week = { start: "2026-12-14", end: "2026-12-20" };
 
@@ -12,6 +12,44 @@ function shift(date: string, minutes: number, breakMinutes = 0) {
     clock_out: new Date(Date.parse(clockIn) + minutes * 60_000).toISOString(),
     break_minutes: breakMinutes,
   };
+}
+
+const settled = {
+  user_id: "test", period_start: "2026-11-30", period_end: "2027-01-01",
+  paid_on: "2026-12-31", amount_paid: 1000,
+};
+
+test("El pago anticipado abre enero sin perder el último corte ni adelantar otros períodos", () => {
+  assert.equal(openWorkerPayPeriod("2026-12-30", [settled]).start, settled.period_start);
+  assert.equal(openWorkerPayPeriod("2026-12-31", []).start, settled.period_start);
+  for (const today of ["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-31"]) {
+    const period = openWorkerPayPeriod(today, [settled]);
+    assert.equal(period.start, "2027-01-04");
+    assert.equal(period.end, "2027-01-31");
+    assert.deepEqual(workerPayPeriods(period.start).map(p => p.start), ["2027-01-04", "2026-11-30", "2026-11-02"]);
+  }
+  assert.equal(openWorkerPayPeriod("2027-02-01", [settled]).start, "2027-02-01");
+});
+
+for (const role of ["Chofer", "Auxiliar"] as const) {
+  test(`${role} conserva Año Nuevo en el cierre y solo suma las nuevas marcaciones desde el lunes`, () => {
+    const holidays = [{ holiday_date: settled.period_end, credited_hours: 8 }];
+    const history = getWorkerPayPeriod(settled.period_start);
+    const holiday = summarizeWorkerPay([], holidays, role, history.weeks, settled.period_end);
+    assert.equal(holiday.totalPay.toFixed(2), role === "Chofer" ? "83.28" : "62.50");
+    const current = openWorkerPayPeriod(settled.paid_on, [settled]);
+    const rows = [shift("2026-12-31", 780), shift("2027-01-04", 480)];
+    for (const today of [settled.paid_on, settled.period_end, "2027-01-03"]) {
+      const pay = summarizeWorkerPay(rows, holidays, role, current.weeks, today);
+      assert.equal(pay.recognizedMinutes, 0);
+      assert.equal(pay.totalPay, 0);
+    }
+    const monday = summarizeWorkerPay(rows, holidays, role, current.weeks, "2027-01-04");
+    assert.equal(monday.days, 1);
+    assert.equal(monday.holidayMinutes, 0);
+    assert.equal(monday.recognizedMinutes, 480);
+    assert.equal(monday.totalPay, 8 * monday.rate);
+  });
 }
 
 for (const role of ["Chofer", "Auxiliar"] as const) {
