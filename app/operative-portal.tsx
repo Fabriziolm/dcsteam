@@ -18,7 +18,8 @@ import {
 import type { Session } from "@supabase/supabase-js";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { getWorkerPayPeriod, limaDate, summarizeWorkerPay } from "../lib/worker-pay-period";
+import { formatPayMinutes, summarizeWorkerPay } from "../lib/worker-pay-period";
+import { usePayCalendar } from "./use-pay-calendar";
 
 type Role = "Chofer" | "Auxiliar";
 type Client = { id: string; name: string };
@@ -147,9 +148,8 @@ export function OperativePortal({
   });
   // La fecha operativa debe ser la fecha local del chofer. Con UTC, en Lima la
   // app cambiaba al día siguiente desde las 19:00 y dejaba de mostrar la ruta.
-  const today = localDateKey();
-  const payDate = limaDate();
-  const workerPayPeriod = useMemo(() => getWorkerPayPeriod(payDate), [payDate]);
+  const calendar = usePayCalendar(session.user.id);
+  const { today, period: workerPayPeriod } = calendar;
   const loadData = useCallback(async () => {
     if (!supabase) return;
     setLoading(true);
@@ -257,8 +257,8 @@ export function OperativePortal({
   }, [session.user.id, today, workerPayPeriod]);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    if (!calendar.loading) void loadData();
+  }, [loadData, calendar.loading]);
   useEffect(() => {
     // initialAction puede abrir el gasto antes de que termine de cargar la
     // asignación. Mantener sincronizado el valor real evita mostrar una unidad
@@ -322,8 +322,8 @@ export function OperativePortal({
   );
   const hours = `${String(Math.floor(elapsed / 3600000)).padStart(2, "0")}:${String(Math.floor(elapsed / 60000) % 60).padStart(2, "0")}`;
   const personalAttendanceSummary = useMemo(
-    () => summarizeWorkerPay(attendanceHistory, holidays, role, workerPayPeriod.weeks, payDate, adjustmentMinutes ?? 0),
-    [attendanceHistory, holidays, role, workerPayPeriod, payDate, adjustmentMinutes],
+    () => summarizeWorkerPay(attendanceHistory, holidays, role, workerPayPeriod.weeks, today, adjustmentMinutes ?? 0),
+    [attendanceHistory, holidays, role, workerPayPeriod, today, adjustmentMinutes],
   );
 
   function currentPosition() {
@@ -644,13 +644,15 @@ export function OperativePortal({
             ))}
         </div>
         <aside className="quick-panel">
-          {onViewPay && <section className="panel personal-hours-panel">
+          {onViewPay && !calendar.loading && !calendar.excluded.has(session.user.id) && <section className="panel personal-hours-panel">
             <div className="personal-hours-heading">
               <div>
                 <span>Pago estimado</span>
-                <h3>{adjustmentMinutes == null ? "No disponible" : `S/ ${personalAttendanceSummary.totalPay.toFixed(2)}`}</h3>
-                <small>{workerPayPeriod.label}</small>
-                {personalAttendanceSummary.adjustmentMinutes > 0 && <small>Incluye S/ {personalAttendanceSummary.adjustmentPay.toFixed(2)} de corrección</small>}
+                {calendar.error || adjustmentMinutes == null ? <h3>No disponible</h3> : <>
+                  <h3>S/ {personalAttendanceSummary.totalPay.toFixed(2)}</h3>
+                  <small>{formatPayMinutes(personalAttendanceSummary.recognizedMinutes)} · {workerPayPeriod.label}</small>
+                  {personalAttendanceSummary.adjustmentMinutes > 0 && <small>Incluye S/ {personalAttendanceSummary.adjustmentPay.toFixed(2)} de corrección</small>}
+                </>}
               </div>
               <button type="button" className="secondary" onClick={onViewPay}>Ver mi pago</button>
             </div>

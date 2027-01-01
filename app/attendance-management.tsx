@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { getClosedShift } from "../lib/worker-pay-period";
+import { getClosedShift, limaDate } from "../lib/worker-pay-period";
 import { useReportingYear, yearRange } from "./reporting-year";
 
 type AttendanceEntry = {
@@ -65,17 +65,19 @@ function MealStatus({ earned }: { earned?: boolean }) {
 export function AttendanceManagement() {
   const { year } = useReportingYear();
   const range = yearRange(year);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = limaDate();
   const [rows, setRows] = useState<AttendanceEntry[]>([]);
   const [people, setPeople] = useState<Record<string, string>>({});
   const [corrections, setCorrections] = useState<AttendanceCorrection[]>([]);
   const [loading, setLoading] = useState(true);
   const [openingPhoto, setOpeningPhoto] = useState("");
   const [reviewingCorrection, setReviewingCorrection] = useState("");
-  const [report, setReport] = useState({
-    start: `${year}-09-28`,
-    end: today,
-  });
+  const reportStart = (year === 2027 && today >= "2027-01-04" ? "2027-01-04" : range.start);
+  const reportEnd = (today < range.start ? range.start : today < range.end ? today : range.end);
+  const [report, setReport] = useState({ start: reportStart, end: reportEnd });
+  useEffect(() => {
+    setReport({ start: reportStart, end: reportEnd });
+  }, [reportStart, reportEnd]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
